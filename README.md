@@ -11,13 +11,13 @@ does not last. To report a mistake in the docs, write to support@heatshot.ai.
 Universal (`agentskills.io`, add `-g` for user-global install):
 
 ```bash
-npx skills add bakharew/heatshot-docs --skill design-loop
+npx skills add heatshotai/heatshot-docs --skill design-loop
 ```
 
 Claude Code plugin (bundles both the `design-loop` skill and the Heatshot MCP server):
 
 ```bash
-claude plugin marketplace add bakharew/heatshot-docs
+claude plugin marketplace add heatshotai/heatshot-docs
 claude plugin install heatshot@heatshot-docs
 ```
 

@@ -5,7 +5,7 @@ sidebarTitle: "Design loop"
 ---
 
 <Note>
-Install `design-loop` locally with `npx skills add bakharew/heatshot-docs --skill design-loop` or the Claude Code plugin below, or invoke it directly in any MCP client as the `design-loop` prompt of the Heatshot MCP server.
+Install `design-loop` locally with `npx skills add heatshotai/heatshot-docs --skill design-loop` or the Claude Code plugin below, or invoke it directly in any MCP client as the `design-loop` prompt of the Heatshot MCP server.
 </Note>
 
 ## Install
@@ -15,20 +15,20 @@ Install `design-loop` locally with `npx skills add bakharew/heatshot-docs --skil
 Install with the `skills` CLI (`agentskills.io`). Add `-g` for a user-global install:
 
 ```bash
-npx skills add bakharew/heatshot-docs --skill design-loop
+npx skills add heatshotai/heatshot-docs --skill design-loop
 ```
   </Tab>
   <Tab title="Claude Code">
 Install with the universal CLI:
 
 ```bash
-npx skills add bakharew/heatshot-docs --skill design-loop -a claude-code
+npx skills add heatshotai/heatshot-docs --skill design-loop -a claude-code
 ```
 
 Or install as a native Claude Code plugin (bundles both the skill and the Heatshot MCP server):
 
 ```bash
-claude plugin marketplace add bakharew/heatshot-docs
+claude plugin marketplace add heatshotai/heatshot-docs
 claude plugin install heatshot@heatshot-docs
 ```
 
@@ -38,7 +38,7 @@ Manual path: `.claude/skills/design-loop/SKILL.md` (project) or `$HOME/.claude/s
 Install with the universal CLI:
 
 ```bash
-npx skills add bakharew/heatshot-docs --skill design-loop -a codex
+npx skills add heatshotai/heatshot-docs --skill design-loop -a codex
 ```
 
 Manual path: `.agents/skills/design-loop/SKILL.md` (project) or `$HOME/.agents/skills/design-loop/SKILL.md` (user).
@@ -47,7 +47,7 @@ Manual path: `.agents/skills/design-loop/SKILL.md` (project) or `$HOME/.agents/s
 Install with the universal CLI:
 
 ```bash
-npx skills add bakharew/heatshot-docs --skill design-loop -a cursor
+npx skills add heatshotai/heatshot-docs --skill design-loop -a cursor
 ```
 
 Manual path: `.agents/skills/design-loop/SKILL.md` or `.cursor/skills/design-loop/SKILL.md` (project).
@@ -59,11 +59,11 @@ Or download the skill files directly with `curl`:
 
 ```bash
 mkdir -p .agents/skills/design-loop/references
-curl -fsSL https://raw.githubusercontent.com/bakharew/heatshot-docs/main/.agents/skills/design-loop/SKILL.md \
+curl -fsSL https://raw.githubusercontent.com/heatshotai/heatshot-docs/main/.agents/skills/design-loop/SKILL.md \
   -o .agents/skills/design-loop/SKILL.md
-curl -fsSL https://raw.githubusercontent.com/bakharew/heatshot-docs/main/.agents/skills/design-loop/references/principles.md \
+curl -fsSL https://raw.githubusercontent.com/heatshotai/heatshot-docs/main/.agents/skills/design-loop/references/principles.md \
   -o .agents/skills/design-loop/references/principles.md
-curl -fsSL https://raw.githubusercontent.com/bakharew/heatshot-docs/main/.agents/skills/design-loop/references/heatshot.md \
+curl -fsSL https://raw.githubusercontent.com/heatshotai/heatshot-docs/main/.agents/skills/design-loop/references/heatshot.md \
   -o .agents/skills/design-loop/references/heatshot.md
 ```
   </Tab>

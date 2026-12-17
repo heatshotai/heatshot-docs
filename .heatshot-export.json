@@ -1,5 +1,5 @@
 {
- "export": "bakharew/heatshot-docs",
+ "export": "heatshotai/heatshot-docs",
  "files": {
   ".agents/skills/design-loop/SKILL.md": "1423cf5880eb02af47110b0c2dea5bb9cb4de796fab7d2b2a8434a13f4fc8397",
   ".agents/skills/design-loop/references/heatshot.md": "88c6f9fd0393b2e1b9b89a7c0c48852ad843af1b0f36e0808d307ed7e5fdf565",
@@ -8,7 +8,7 @@
   ".claude-plugin/plugin.json": "3f82e380a9563452be3c992ab5b2f3f7a415fbf6e9b42dd82c1331646beedd14",
   ".mintignore": "444fd4f3d7f5c2b25fdc121e98c45976c254afa482895dc7bc407f232d52a738",
   "LICENSE-GeistMono.txt": "930853ee1daa68554d9e35c8a9175affb74f699fad9a5da6ee5ebe76379d9137",
-  "README.md": "ae122957da0db84b2c265ad66ac4702e0c1b63bd65584dee5404a239ee883d08",
+  "README.md": "3191d5ec130605dea5fcbaf2bf3dbffb159f0795fa1560bd81465779761687dc",
   "api-reference/introduction.mdx": "230bfe2859b72af4ea16ffed0eaf0b4e9797c74577db14a778d921cc88a38592",
   "api-reference/jobs/get.mdx": "91458dd4664f6336648e85bd7c47ae3d6e286756d3fd62dd5a9298e948908623",
   "api-reference/openapi.json": "244e70c1e9b13fcc2408ca46dc10ed9c30bd1b9403f5f7a902ad8b5b74da0143",
@@ -37,8 +37,8 @@
   "mcp/tool-reference.mdx": "61fef250a732749c168d8274f218535ecd28d7bdd18aaf48f1164b5bf8522013",
   "quickstart/mcp.mdx": "de19578fe2e473dbe29649130b79cb4082dfece00e09a79c5e7b0c430438f92b",
   "quickstart/rest.mdx": "5e3f3c8c2f3c17964c5666e16437c736e4d24458e22be0999d88db9b3515293b",
-  "skills/design-loop.mdx": "442ba5415d883414158644a1898a11fab3d2f41c764304f7f52253000ff88a88",
-  "skills/index.mdx": "d1d3d4f42a7310806c6c640efa083cc307ec2a60c742f2e1ccf659c5b7414ed1",
+  "skills/design-loop.mdx": "cd1b96ed7fc98eeaff13abeaeecaee71f1a47436fc1411cd1ffbe971cdab5045",
+  "skills/index.mdx": "0c386c5fdab8ffc179830005f45bf360bb07f66d97276ea584420056ce97f129",
   "style.css": "1be1e9ec98c5523fb49bd20e45c0bf94d3cd9a2af1017e3d8b1923b9fb479304"
  }
 }
