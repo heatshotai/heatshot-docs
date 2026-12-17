@@ -41,8 +41,8 @@ a[aria-current="page"] .method-nav-pill > span, a[class*="text-primary"] .method
   color: var(--hs-ink) !important;
 }
 
-img.nav-logo { height: 1.5rem !important; max-width: none !important; padding: 0.125rem 0 !important; margin-right: 1rem !important; }
-@media (max-width: 1023px) { img.nav-logo { height: 1.375rem !important; margin-right: 0.75rem !important; } }
+img.nav-logo { height: 2.25rem !important; width: auto; max-width: none !important; padding: 0.125rem 0 !important; margin-right: 1rem !important; }
+@media (max-width: 1023px) { img.nav-logo { height: 2.25rem !important; width: auto; margin-right: 0.75rem !important; } }
 
 .hs-button-primary { background-color: var(--hs-vermilion); color: var(--hs-ink) !important; }
 .hs-button-primary:hover { background-color: rgb(254 71 24 / 85%); }
