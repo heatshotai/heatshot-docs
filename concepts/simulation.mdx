@@ -1,0 +1,86 @@
+---
+title: "Simulated visits"
+sidebarTitle: "Simulated visits"
+description: "What the simulation endpoints measure, who the numbers are of, and how to read a difference."
+icon: "eye"
+---
+
+A single-screen reading tells you where people look in the first seconds. The simulation endpoints go further: they
+send a panel of simulated first-time visitors through a whole page and report how they scroll, what they read, where
+their eyes go over time, and whether they find what they came for.
+
+## Pick the depth you need
+
+<CardGroup cols={1}>
+  <Card title="When each element is seen" href="/api-reference/simulate/attention-over-time">
+    When each element of one screen is first looked at, and for how long. `POST /v1/simulate/attention-over-time`, answers at once.
+  </Card>
+  <Card title="How far people scroll" href="/api-reference/simulate/scroll">
+    How far people scroll and how long they stay. `POST /v1/simulate/scroll`, a job.
+  </Card>
+  <Card title="What gets read" href="/api-reference/simulate/scroll-read">
+    What gets read on the way down the page. `POST /v1/simulate/scroll-read`, a job.
+  </Card>
+  <Card title="Whether people find it" href="/api-reference/simulate/goal">
+    Whether people find something, how fast, and when they give up. `POST /v1/simulate/goal`, a job.
+  </Card>
+  <Card title="The whole visit" href="/api-reference/simulate/visit">
+    Scrolling, reading and gaze over time on every element. `POST /v1/simulate/visit`, a job.
+  </Card>
+  <Card title="A real visit" href="/api-reference/visits/replay">
+    Where a real visitor's eyes went, from a recording of their visit. `POST /v1/visits/replay`, a job.
+  </Card>
+  <Card title="Which version is stronger" href="/api-reference/simulate/compare">
+    Which of two versions is stronger. `POST /v1/simulate/compare`, answers at once.
+  </Card>
+</CardGroup>
+
+<Note>
+  These endpoints are coming soon: their parameters and answers are final in the [API reference](/api-reference/introduction),
+  and each page gets a runnable example once it is live.
+</Note>
+
+A job answers `202` with a `job_id` and a `poll` address. Poll [`GET /v1/jobs/{job_id}`](/api-reference/jobs/get)
+every `poll_after_s` seconds until `status` is `done` (the result is inside) or `failed` (the error says how to fix
+it). A finished result stays readable for 24 hours at [`GET /v1/simulations/{simulation_id}`](/api-reference/simulations/get).
+
+## Who the numbers are of
+
+Every answer says whose visit it describes in its `of` field, for example *"of 200 simulated first-time visitors on
+desktop"*. Desktop and phone are simulated separately (`viewports`), because people behave differently on each.
+
+The visitor can be tuned. Leave it alone and you get the population as a whole; pick a `preset` (`bouncer`,
+`scanner`, `reader`, `explorer`) or set the two `dials` (`interest` and `reading`, as percentiles of the population)
+to ask about one kind of visitor.
+
+## Every number has its smallest real difference
+
+Each headline number comes as `{value, srd, unit}`. `srd` is the smallest real difference: how far apart two numbers
+must be before the gap means something rather than noise in the simulation. When it was not measured it is `null`,
+and the number's `note` says so.
+
+Read a comparison by it: a change smaller than `srd` is "no resolvable difference", whatever its sign.
+[`POST /v1/simulate/compare`](/api-reference/simulate/compare) applies this for you and names a winner only beyond it.
+
+## Same input, same output
+
+The panel and the random seed are fixed (`panel`, `seed`), so the same page and parameters give the same numbers.
+Every result carries a `determinism.digest` you can compare between runs, and a simulated panel's
+`determinism.seed_spread` says how far its numbers move when only the seed changes. A recorded replay's page is rebuilt
+once and reused for 24 hours; after that, for another account, or when the replay, its viewport or the renderer
+differs, it is rebuilt from the live site.
+
+## What each answer was checked against
+
+Every answer carries `validated`: what its numbers were checked against (`statement`) and the horizon they were
+checked for (`horizon_s`). A number past the horizon is extrapolated, and its note says so:
+
+- **Attention over time** is validated to 7 seconds. Past that, the settled map of seconds 5 to 7 is held, and every
+  number past 7 seconds says so in its note.
+- **A recorded real visit** is read for up to 10 minutes; numbers past 120 seconds are extrapolated, and the answer
+  says so. From a video, the answer is the per-frame attention map only.
+
+<Tip>
+  Start with `scroll` or `attention-over-time` to learn the shape of the answers; move to `visit` when you need
+  everything at once.
+</Tip>

@@ -1,0 +1,42 @@
+---
+title: "Quickstart: MCP server"
+sidebarTitle: "Quickstart (MCP)"
+description: "Connect Claude Code, Cursor or any MCP client to Heatshot in one command."
+icon: "plug"
+---
+
+The MCP server gives your agent Heatshot's tools: it measures a design, changes it and measures again, without you
+writing any HTTP code.
+
+<Steps>
+  <Step title="Add the server">
+    <CodeGroup>
+    ```bash Claude Code
+    claude mcp add --transport http heatshot https://api.heatshot.ai/mcp && claude mcp login heatshot
+    ```
+
+    ```json Other MCP clients
+    {
+      "mcpServers": {
+        "heatshot": { "type": "http", "url": "https://api.heatshot.ai/mcp" }
+      }
+    }
+    ```
+    </CodeGroup>
+  </Step>
+  <Step title="Sign in">
+    The browser opens Heatshot's sign-in page. Continue with Google or GitHub and allow your agent to use your account.
+    No key to copy: the client keeps and refreshes the sign-in itself.
+  </Step>
+  <Step title="Ask your agent">
+    For example: *"Analyze https://heatshot.ai and tell me whether the main button is seen in the first three
+    seconds."* The agent calls `analyze_url`, reads the numbers and suggests what to change.
+  </Step>
+</Steps>
+
+<Note>
+  A client that cannot sign in through the browser can send an API key instead, as a header:
+  `Authorization: Bearer hsk_...` (see [Authentication](/authentication)).
+</Note>
+
+The tools and how they chain are listed under **MCP tools** in the sidebar.

@@ -1,0 +1,81 @@
+---
+title: "Reading real visits"
+description: "Reads one real recorded visit - a screen recording, an rrweb replay or a PostHog session replay - with heatshot:analyze_session to estimate where that visitor's attention went, what they saw and read and where they hesitated, and sets it against a simulated visit of the same page. Use when the user has session recordings or replays (\"where did this user get stuck\", \"analyse this replay\", \"compare real sessions with the prediction\"), and after a release to learn what the prediction got right or wrong."
+sidebarTitle: "Reading real visits"
+---
+
+<Note>
+In Claude Code this workflow comes with the Heatshot skills plugin as the `reading-real-visits` skill; in other agent hosts it is the `reading-real-visits` prompt of the Heatshot MCP server.
+</Note>
+
+Read [the guardrails](/skills/guardrails) in full before anything else. This skill handles the user's own
+visitor data and, for the connector, the user's own secret key; G10's analyze_session row applies to
+everything below.
+
+## Where this sits
+
+Stages S2 (diagnose: was the element not seen, or seen and not acted on?) and S8 (learn: what did the prediction get
+right or wrong?). It closes on what this one visitor likely saw, read and hesitated over, set against the simulated
+visit, with each difference that matters fed back. The stage map is in [the lifecycle page](/skills/index).
+
+## What the practice says
+
+- Nielsen Norman Group: "Synthetic research cannot produce behavioral data." A recorded visit is behaviour: what one
+  real person did on the page. That makes it the evidence a simulation is checked against.
+- Sean Ellis: "Always ask why. If a test did not perform as expected, don't just accept that. Figure out why." A
+  replay shows where a visitor hesitated; attention readings help separate "never saw it" from "saw it and moved on".
+- Itamar Gilad, on ICE: Confidence is "how strong is the evidence in support of our impact assessment", and "The more
+  we test the idea the higher the confidence value will be." What the replays show changes the confidence in the
+  ideas built on the prediction.
+- One recording is one visitor. Nielsen Norman Group's synthetic-users study notes that simulated users "cluster more
+  closely around the average response"; one real visitor is the opposite, a single case. Neither is the page's
+  visitors as a whole (G2, G3).
+
+## The instrument
+
+**heatshot:analyze_session** reads one recorded visit:
+
+- A local file, an mp4 or webm screen recording or an rrweb JSON replay, goes through **heatshot:open_upload** first;
+  its `upload_id` goes here.
+- Or `connector`: `{kind: "posthog", host, project_id, session_id, api_key}` reads a PostHog session replay. `host`
+  is the PostHog Cloud region, `"us"` (the default) or `"eu"`, never an address. The `api_key` is the user's own
+  secret: ask the user for it, pass it in the call, and never write it into a file, a
+  commit, a log, a note or your reply (G10). There is no recording-address input.
+- `url`: the page, so the answer's next call is heatshot:simulate_visit on the same page; `viewport`; `priorities`
+  (weighted, as for every reading); `reading` (on by default); `renders` (`strip` or `none`).
+- `setting`: `recorded`, the default, is the one to use. (`live` is a causal-only model setting, not a streaming
+  workflow.)
+
+Limits of this version, to state with the result: an upload is at most 25 MB; a recording is cut at 10 minutes, and
+the answer reports the share that was cut; on a video recording the priorities are located by `box` or `text` (read
+from the frames), and reading is empty, which the answer states.
+
+It is always a job: it returns a `job_id`; poll heatshot:get_job. The finished answer has the shape of a simulated
+visit, labelled as "this one recorded visit": per priority first seen, read share and gaze seconds; hesitation
+points. Typed text is masked and key presses are used as timing only. It is stored under a `simulation_id` that
+heatshot:get_analysis reads. heatshot:compare_variants compares results of one kind, so a recorded visit is read
+beside heatshot:simulate_visit's answer for the same page, as one recorded visit next to model visitors, never as
+versions.
+
+Use the real visit for where this visitor's attention went and where they hesitated.
+
+**Setting it against the prediction.** heatshot:simulate_visit on the same `url`, viewport and priorities gives the
+simulated visit; for a page this machine serves (localhost, a preview, a page behind a sign-in), the same build
+captured as a local page survey and simulated by `local_survey_upload_id` (G10). The two answers have the same
+shape, so set them side by side per priority. Where they disagree on
+something that matters, heatshot:send_feedback on the simulation tells the service (no page contents in the note).
+
+When heatshot:analyze_session is missing from the session (G11), what exists is the recording itself watched by you
+and a simulated visit of the page; say that no attention reading of the real visit was made.
+
+## What this stage produces
+
+- Which recording, which page and viewport, which priorities; for the connector, that the key was used and not stored;
+  any part cut at 10 minutes, and for a video recording that reading is empty.
+- For this one recorded visit: per priority first seen, read share, gaze seconds; the hesitation points; always
+  labelled as one visitor, never as the page's visitors.
+- Not seen versus seen and not acted on, per priority; why someone did not act stays outside what attention can tell
+  (G1).
+- Predicted against observed: where the simulation matched this visit and where it did not, with the feedback sent.
+- What it changes in the ideas and the test backlog ([prioritising-and-shipping-experiments](/skills/prioritising-and-shipping-experiments)), or in the design
+  ([improving-a-design](/skills/improving-a-design)).

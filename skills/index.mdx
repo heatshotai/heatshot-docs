@@ -1,0 +1,123 @@
+---
+title: "Workflow skills"
+description: "Workflow skills that take a coding or product agent through the UX and growth loop with Heatshot, stage by stage."
+sidebarTitle: "Overview"
+---
+
+In Claude Code the skills come as one plugin; in other agent hosts the same workflows are prompts of the Heatshot MCP server (choose one from the host's prompt list). Every skill first reads the [guardrails](/skills/guardrails).
+
+## The lifecycle: one loop, ten stages
+
+UX research, analytics-driven design, Lean UX, CRO and growth teams run the same loop under different names: the
+Design Council's Double Diamond (discover, define, develop, deliver), Lean UX's hypotheses ("We believe that this
+business outcome will be achieved if this user attains this benefit with this feature"), CRO's research, prioritise,
+test (ResearchXL, PXL, A/B tests) and growth's high-tempo testing toward a North Star metric. This map lays that loop
+out as ten stages an agent can be in, with the question each stage answers, the Heatshot tool that helps answer it,
+and the decision that closes it. Tool facts and margins are in the guardrails (G10).
+
+### The stages
+
+| Stage | Its question | Heatshot | It closes when |
+|---|---|---|---|
+| S0 Frame the goal | What is this screen for, what action does it exist for, which metric does it serve, which elements must be noticed and how much each matters? | heatshot:list_elements, heatshot:get_inspiration | the priorities are weighted and the metric is named; when the purpose is unclear, the user has been asked |
+| S1 Baseline | Where does attention go today, per screen and viewport? | heatshot:analyze_url, heatshot:analyze_image, heatshot:open_upload; `over_time` for the first seconds; heatshot:simulate_visit for the whole visit (a public page, or a local page survey by `local_survey_upload_id`) | every priority has a verdict per screen and viewport; never one tall image |
+| S2 Diagnose | Why is what matters not seen: is it not seen at all, or seen and not acted on? | heatshot:get_findings, heatshot:rescore_areas, heatshot:simulate_visit (depth, reading, a goal), heatshot:analyze_session | "not seen" is separated from "seen but not acted on"; the second is outside what attention can tell, and is said to be |
+| S3 Hypothesise | What change, with what expected effect on attention, serving which metric, and what result would prove it wrong? | heatshot:get_inspiration | the change, the expected attention effect, the metric and the falsifier are written down |
+| S4 Prioritise | Which ideas have the strongest evidence and are worth a test? | `over_time`, heatshot:simulate_visit, heatshot:analyze_url, heatshot:analyze_image, priorities | ideas not noticeable in the first seconds or below the reach of most visitors are demoted, with the evidence |
+| S5 Explore variants | What are genuinely different ways to make the change? | heatshot:get_inspiration, a quick heatshot:analyze_image, heatshot:simulate_visit on a local build | each variant isolates the change under test and breaks no priority |
+| S6 Predictive test | Which version gets what matters seen, beyond the margin? | heatshot:compare_variants (including `visit`), heatshot:rank_preference for taste, heatshot:simulate_visit with a `goal` for findability | a winner beyond the margin with no regression, or an honest tie that leads to another experiment or the real test |
+| S7 Ship or real test | Is there traffic for a real experiment? | heatshot:get_report, heatshot:submit_batch | with traffic, an A/B test (attention is prioritisation support); without, ship with the attention-only claim |
+| S8 Learn | What happened, and what did the prediction get right or wrong? | heatshot:analyze_session against heatshot:simulate_visit, heatshot:analyze_url on the shipped build, heatshot:send_feedback | confidence in the idea re-scored with the evidence; disagreements fed back |
+| S9 Monitor | Has anything that matters regressed? | heatshot:submit_batch, heatshot:analyze_url | no weighted priority regressed beyond the margin, or the regression is a new S0 |
+
+### The three loops
+
+- **S5 to S6, the inner design loop:** minutes, no people, no traffic. Heatshot is the instrument that makes it
+  possible.
+- **S3 to S8, the experiment loop:** days, needs traffic. Heatshot chooses what to test and explains the result; the
+  real test decides (G8).
+- **S8 to S0, the growth loop:** weeks. Reforge's growth-loops essay: "Loops are closed systems where the inputs
+  through some process generates more of an output that can be reinvested in the input."
+
+Heatshot is strongest at S1, S2, S4 and S6, supports S7 to S9, and never stands in for the metric outcome at S8 (G1).
+
+### What the sources say at each stage
+
+**S0.** The Design Council: "The first diamond helps people understand, rather than simply assume, what the problem
+is." The North Star framework: the North Star Metric is "a single critical rate, count, or ratio that represents your
+product strategy". Nielsen Norman Group: "How users attend to information on a page depends on their tasks and
+goals", and "tasks greatly impact user behavior on the web and therefore drastically change the outcome of
+eyetracking gazeplots and heatmaps." A screen's goal decides what a reading of it means.
+
+**S1 and S2.** Nielsen Norman Group: "Assume that most users will be scanning." "The F-pattern is the default pattern
+when there are no strong cues to attract the eyes towards meaningful information", while "the layer-cake pattern is
+by far the most effective way to scan pages". An eye-tracking heat map needs people: "we recommend having at least 39
+participants perform the same task on the same page." A predicted reading is what exists before them. Speero: "Where
+is the evidence that your test idea is really a problem?"
+
+**S3.** Jeff Gothelf, Lean UX: "We believe that this business outcome will be achieved if this user attains this
+benefit with this feature." And: "What's the least amount of work we need to do to learn the next most important
+thing?" Speero grounds "experiment ideas (or solutions) in research, utilizing 'problem statements' as the bridge."
+
+**S4.** CXL's PXL model asks "Is the change above the fold?", "Is the change noticeable in under 5 seconds?" and "Is
+the hypothesis supported by mouse tracking heat maps or eye tracking?" It also says PXL "does not predict the result
+of the experiment." Itamar Gilad, on ICE: Confidence is "how strong is the evidence in support of our impact
+assessment", and "Less opinions, more evidence."
+
+**S5.** The Design Council: "The second diamond encourages people to give different answers to the clearly defined
+problem, seeking inspiration from elsewhere". Nielsen Norman Group, on parallel and iterative design: "There's no
+one perfect user-interface design, and you can't get good usability by simply shipping your one best idea. You have
+to try (and test) multiple design ideas." It names the risk of refining one version only: iterative design "might
+encourage “hill-climbing”— that is, working toward a local maximum rather than discovering a superior solution in a
+completely different design space", and "to avoid this problem of fixation on a single design solution, it may help
+to start with a parallel-design step before proceeding with iterative design." Fix the dominant attention problem
+first and explore several distinct directions, not cosmetic tweaks (G6).
+
+**S6.** The Design Council: "Delivery involves testing out different solutions at small-scale, rejecting those that
+will not work and improving the ones that will." Nielsen Norman Group: "The best results come from testing no more
+than 5 users and running as many small tests as you can afford", and "After creating the new design, you need to test
+again." A predicted test is a small test without people; the people are still the stronger evidence when you can get
+them.
+
+**S7.** Nielsen Norman Group on synthetic users: "Treat the data you acquire from synthetic users as hypotheses that
+need testing." When traffic exists, that test is the real one (G8).
+
+**S8.** Sean Ellis: "The more testing you do, the more learning you're going to get." And: "Always ask why. If a test
+did not perform as expected, don't just accept that. Figure out why." Itamar Gilad: "The more we test the idea the
+higher the confidence value will be."
+
+**S9.** Sean Ellis: "you need to have a pretty good cadence of testing." Monitoring keeps the last result true as the
+product changes around it.
+
+### Which skill covers which stage
+
+Five skills, one per job an agent is asked to do. Each carries every stage its job passes through, so one skill
+load holds the whole job.
+
+| Skill | The job | Stages |
+|---|---|---|
+| [improving-a-design](/skills/improving-a-design) | change a screen or page: frame, measure (the first seconds and the whole visit), diagnose, study real examples, build genuinely different directions, compare, ship the kept version with its evidence | S0, S1, S2, S3, S5, S6, S7 |
+| [auditing-a-page-and-visit](/skills/auditing-a-page-and-visit) | read a screen or page as it is: where attention goes, what lands in the first seconds, how far a visitor gets, what they read and whether they find what they came for | S0, S1, S2, S6 |
+| [comparing-and-ranking-variants](/skills/comparing-and-ranking-variants) | choose between versions that exist: which gets what matters seen, beyond the margin, and which people prefer by looks | S6 |
+| [reading-real-visits](/skills/reading-real-visits) | read one real recorded visit and set it against the simulated one | S2, S8 |
+| [prioritising-and-shipping-experiments](/skills/prioritising-and-shipping-experiments) | order test ideas by evidence, route each to a predictive test, a real test or a ship, carry the evidence into the release and watch it after | S3, S4, S7, S8, S9 |
+
+## The skills
+
+<CardGroup cols={2}>
+  <Card title="Improving a design" href="/skills/improving-a-design">
+    Takes a screen, page, flow step or ad through the whole design loop with Heatshot in one skill - frames what it is for, measures where attention goes in the first seconds and what a simulated visit sees, reads and reaches (live pages, and localhost, preview or signed-in builds through a local page survey), diagnoses what holds attention back, studies real examples that do well on the point, builds genuinely different directions, compares them with the original beyond the margin, and ships the kept version with its evidence. Use whenever the task is to change a design - improve, redesign, rethink, fix, optimise or build a screen or page ("make this landing page better", "redesign the hero", "the CTA gets lost", "fix the hierarchy", "improve the pricing page running on localhost:3000"), with or without a stated goal.
+  </Card>
+  <Card title="Auditing a page and its visit" href="/skills/auditing-a-page-and-visit">
+    Audits a screen, page, ad or thumbnail as it is, without changing it - where attention goes per screen and viewport and per weighted priority, what is seen and read in the first seconds, how far a simulated visitor scrolls, when each section is first seen and how much of it is read, and whether a visitor with a task finds the target before leaving - on live pages and on localhost or signed-in builds through a local page survey, and turns the readings into a ranked list of evidenced problems. Use when the request is to review, audit, critique, diagnose or baseline rather than to change ("what's wrong with this page", "is the headline clear in 5 seconds", "do people reach pricing", "how much of the post gets read", "can visitors find the cancel link", "did moving the link make it harder to find"); when the design is to be changed, improving-a-design carries the audit inside its loop.
+  </Card>
+  <Card title="Comparing and ranking variants" href="/skills/comparing-and-ranking-variants">
+    Judges versions of a screen, page, ad, banner or thumbnail that already exist - whether the elements that matter get seen, with heatshot:compare_variants on a goal (hierarchy, target, focus, text load, or simulated visits of two pages, local builds included), naming a winner only beyond the margin it resolves, and which version people prefer by looks, with heatshot:rank_preference. Use when the versions are given and the question is which to choose ("A or B", "which hero is stronger", "rank these creatives", "which banner do people like", "did my change help", "before and after"); to create new versions of a design, use improving-a-design.
+  </Card>
+  <Card title="Reading real visits" href="/skills/reading-real-visits">
+    Reads one real recorded visit - a screen recording, an rrweb replay or a PostHog session replay - with heatshot:analyze_session to estimate where that visitor's attention went, what they saw and read and where they hesitated, and sets it against a simulated visit of the same page. Use when the user has session recordings or replays ("where did this user get stuck", "analyse this replay", "compare real sessions with the prediction"), and after a release to learn what the prediction got right or wrong.
+  </Card>
+  <Card title="Prioritising and shipping experiments" href="/skills/prioritising-and-shipping-experiments">
+    Runs the experiment side of the loop with Heatshot's attention evidence - turns test ideas into hypotheses with falsifiers and an evidence-ordered backlog (CRO's PXL questions and ICE's confidence answered with readings instead of opinions), routes each idea to a predictive test, a real A/B test or a ship with the attention-only claim, writes the evidence block for a change already built and measured, and keeps watching after release with a re-measured baseline, regression checks and feedback where prediction and reality disagree. Use for "what should we test first", a test backlog or roadmap, ICE or PXL scoring, writing a hypothesis, "should we A/B test this or just ship it", the evidence for a pull request of a measured change ("show my manager before and after"), and regression checks or learning after a release.
+  </Card>
+</CardGroup>

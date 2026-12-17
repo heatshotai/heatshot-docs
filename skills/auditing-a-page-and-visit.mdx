@@ -1,0 +1,152 @@
+---
+title: "Auditing a page and its visit"
+description: "Audits a screen, page, ad or thumbnail as it is, without changing it - where attention goes per screen and viewport and per weighted priority, what is seen and read in the first seconds, how far a simulated visitor scrolls, when each section is first seen and how much of it is read, and whether a visitor with a task finds the target before leaving - on live pages and on localhost or signed-in builds through a local page survey, and turns the readings into a ranked list of evidenced problems. Use when the request is to review, audit, critique, diagnose or baseline rather than to change (\"what's wrong with this page\", \"is the headline clear in 5 seconds\", \"do people reach pricing\", \"how much of the post gets read\", \"can visitors find the cancel link\", \"did moving the link make it harder to find\"); when the design is to be changed, improving-a-design carries the audit inside its loop."
+sidebarTitle: "Auditing a page and its visit"
+---
+
+<Note>
+In Claude Code this workflow comes with the Heatshot skills plugin as the `auditing-a-page-and-visit` skill; in other agent hosts it is the `auditing-a-page-and-visit` prompt of the Heatshot MCP server.
+</Note>
+
+Read [the guardrails](/skills/guardrails) in full before anything else. Then read
+[the lifecycle page](/skills/index) in full: this skill is stages S0, S1, S2 and S6 read-only. The audit needs a goal and
+weighted priorities (G4), reports every number with its margin and population (G2) as a prediction or a model
+visitor (G3), ranks problems the way G6 asks, and uses the instruments and the local page survey of G10.
+
+## Where this sits
+
+The job is to read a design as it is. It needs the screen's goal (S0), takes the baseline per screen and viewport,
+for the first seconds and for the whole visit (S1), and diagnoses why what matters is not seen (S2). Where the
+question is whether an existing change moved a finding (the target moved, the navigation changed), it reads both
+versions the same way (S6, read-only: the audit judges what exists and builds nothing). It closes when every
+priority has a verdict per screen and viewport, "not seen" is separated from "seen but not acted on" (the second
+named as outside what attention can tell), and the problems are ranked with their evidence. When the user wants the
+design changed, [improving-a-design](/skills/improving-a-design) takes it from there.
+
+## What the practice says
+
+- Nielsen Norman Group: "How users attend to information on a page depends on their tasks and goals", and tasks
+  "drastically change the outcome of eyetracking gazeplots and heatmaps." An audit without a goal is a misleading
+  heat map; frame the goal first.
+- Nielsen Norman Group: "Assume that most users will be scanning." "The F-pattern is the default pattern when there
+  are no strong cues to attract the eyes towards meaningful information", and it "means that users may skip important
+  content simply because it appears on the right side of the page." By contrast "the layer-cake pattern is by far the
+  most effective way to scan pages: most of the time, it ensures that users will find the information they are
+  looking for (if it is present on the page)." "People don't usually read every word on a webpage, in an app, or
+  even in an article or text passage. Instead, they often scan". An audit asks whether the page gives the eye those
+  cues.
+- Nielsen Norman Group: "A 5-second test is a first-impression test, in which you show the stimulus for 5 seconds (or
+  for another short period of time) to capture people's "gut reaction" or first impression of a website or design."
+  And: "Five seconds of viewing time is too short for reading copy or noticing details like specific fonts, but it is
+  enough to formulate an impression of the visual style."
+- Nielsen Norman Group: "First-click tests tell you if users can accurately find what they need on your website." On
+  tree tests: "The first click is critical because it often predicts whether a user will be successful in finding
+  the right item." On tasks: "Task scenarios are core to usability studies. The way researchers write tasks can bias
+  usability results by influencing where people focus their attention." A visitor's task given to the simulation is
+  that scenario; write it as a visitor would hold it.
+- Nielsen Norman Group, on eye-tracking heat maps: "we recommend having at least 39 participants perform the same task
+  on the same page." On synthetic users: they "may capture trends in human behavior but not the magnitude of the
+  effects or the variability in the human data", and "Do not use synthetic-user research as a replacement for
+  real-user research." A predicted reading and a simulated visit are the evidence available before those people; for
+  a decision that matters, a test with people decides (G8).
+- Speero: "What is your problem statement? Where is the evidence that your test idea is really a problem?" Jakob
+  Nielsen: "the real goal of usability engineering is to improve the design and not just to document its
+  weaknesses." The audit ends in what to change, most important first (G6), with common sense over a raw score (G7).
+
+## The instruments
+
+### The goal (S0)
+
+State the screen's purpose, the action it exists for, the metric it serves (named, never predicted, G1), the
+viewports, and the two to five elements that must be noticed as `priorities`, each named by `selector` (live pages),
+`text`, `box` or an `id` from heatshot:list_elements, with a `label`, a `class` (heading, text, button, nav, image,
+field, logo, price) and a `weight` (importance, not a share to reach, G4). A visitor's task, if any, becomes a
+`goal`. When the purpose cannot be read from the code, the content and the request, ask the user.
+
+### Screens and the first seconds (S1)
+
+- **heatshot:analyze_url** reads a live public page as screens (the fold, then scroll positions) on desktop 1440x900
+  and mobile 390x844, with `priorities` and `max_screens`. A screen only this machine can show (localhost, a preview,
+  a page behind a sign-in) is screenshotted where it runs, sent with **heatshot:open_upload**, and read with
+  **heatshot:analyze_image** (set `content_type` and `viewport`).
+- Each answer gives the attention areas in viewing order, each priority's share, its chance of being seen within 1 s
+  and 3 s and a verdict (needs work, typical, strong) against elements of its class and size on selected best designs
+  in the category, plus focus, clarity, text load and contrast.
+- With **`over_time`** they add a time block per priority: the chance it is seen and read by each moment.
+  `over_time: true` takes the default horizons; an object chooses `horizons_s` (for example 1, 3, 5), `spans_s`
+  (attention inside windows such as the first second and the next two) and `onsets` (an element that appears later,
+  such as an animated headline, as its box and the second it appears). A reading past 7 s is labelled extrapolated,
+  and a span without a stated margin is read without a verdict (G2). Name each element with its `class`, the same
+  way everywhere (G10: the box decides the number). The 1 s and 3 s chances every analysis returns are what exists
+  when the time block is not available.
+
+### The whole visit (S1, S2)
+
+**heatshot:simulate_visit** plays model visitors through the page on the `viewports` (desktop and mobile by
+default):
+
+- the page: a public `url`; a stored `survey_id` from an earlier answer (a new preset, dials or goal runs fast,
+  with no new capture); or, for a page this machine serves (localhost, a preview, a page behind a sign-in), a local
+  page survey (G10): heatshot:open_upload with `file_type: "zip"`, run the one-line capture command its answer gives
+  (it uploads with `--put-url-file`), then `local_survey_upload_id` here, and the returned `survey_id` for every
+  follow-up of that build;
+- `priorities`: the sections and elements that matter, weighted;
+- the visitor: a `preset` (`bouncer`, `scanner`, `reader`, `explorer`) or `dials` (`interest`, `reading`). Runs with
+  another preset describe the page for another kind of visitor; they are not versions of a design to compare,
+  because the difference is the visitor (G5);
+- a `goal` for a visitor with a task: the target named the way a priority is named (`text`, `id`, `selector`, `box`,
+  or `box_css` with `viewport`; a plain string is its text; each with an optional `label`); `found_when` for what
+  counts as finding it (`seen` by default, `evidence`, `clicked`: a visitor who must see the opening hours differs
+  from one who must click "Cancel subscription"); `goal_form` for how the visitor holds the task (`goal-p2` by
+  default, `goal-p1`, `goal-p3`, whose answers also say whether the visitor acted);
+- `panel` (100, 200 by default, or 500; compare at the same panel), `max_seconds` (default 300; the natural
+  simulated time is always reported), `detail: "concise"` for a short answer, `renders: "strip"` for what the visitor
+  saw.
+
+The answer reports, per priority and viewport, when it is first seen, how much of it is read and the gaze seconds,
+plus scroll depth, time on page and hesitation points; with a goal, whether the visitor found the target before
+leaving, the time to find it and the share who left without finding it. Each comes with the margin the answer
+states; a number without one supports no verdict (G2). It answers at once on a cached survey, otherwise with a
+`job_id` for heatshot:get_job; heatshot:get_analysis on the `simulation_id` gives every stored number. A page that
+cannot be simulated as asked gets an answer naming its fix; follow it on the kept `survey_id` (G10). It ends with
+`Next:` lines and machine next calls (another preset, heatshot:compare_variants with `goal: "visit"`,
+heatshot:analyze_url, heatshot:get_inspiration).
+
+### Diagnosis (S2)
+
+- **heatshot:get_findings** lists the checks that did not pass, each with its evidence ("needs X, now Y"). A finding
+  describes; it does not know intent (G10).
+- **heatshot:rescore_areas** measures any area on a stored analysis, including what is not a priority: the place
+  the missing attention went.
+- The visit separates not reached, reached but not seen, seen but not read, and found late behind a competitor.
+- For "seen but not acted on", one real recorded visit shows whether a real visitor saw the element and hesitated
+  ([reading-real-visits](/skills/reading-real-visits)); why someone did not act stays outside what attention can tell (G1).
+- **heatshot:get_report** gives a link a person can open, valid one hour.
+
+### An existing change, read both ways (S6, read-only)
+
+When the question is whether a change already made moved a finding, read both versions the same way (G5): screens
+through heatshot:compare_variants on the screen's goal, visits simulated with the same visitor, goal, goal form,
+priorities, viewports and panel, then heatshot:compare_variants with `goal: "visit"` by `simulation_id` or address.
+A difference counts only beyond each number's smallest real difference (`srd`); none yet means no verdict (G2).
+Choosing between several versions is [comparing-and-ranking-variants](/skills/comparing-and-ranking-variants).
+
+### When a tool is missing
+
+Use what exists and say what is left unmeasured (G11). Without heatshot:simulate_visit, heatshot:analyze_url with
+`max_screens` (or screenshots through heatshot:analyze_image) reads the page screen by screen: what each screen gets
+seen, with no depth, reach, reading time, hesitation or findability; leave those numbers out.
+
+## What this stage produces
+
+- The goal and priorities the audit used, the screens, viewports and visitor settings read, and the ids for reuse.
+- Per screen and viewport: each priority's verdict, share, and chance of being seen and read by each moment, with
+  the margin and population (a model of people's first-seconds attention, not recorded viewers, G3).
+- Per priority and viewport, for the visit: first seen or not reached, read share, gaze seconds; depth and time on
+  page; hesitation points; for a task, found before leaving or not, time to find and the give-up share; each with its
+  margin, as a model visitor's behaviour.
+- The problems, ranked by how much attention they keep from the heaviest priorities, each with its evidence number,
+  what takes the attention instead, and whether it is not reached, not seen, not read, or seen but not acted on.
+- What the audit cannot tell: understanding, motivation, clicks, conversion (G1).
+- The suggested next step: a change to the design ([improving-a-design](/skills/improving-a-design)), a hypothesis for the backlog
+  ([prioritising-and-shipping-experiments](/skills/prioritising-and-shipping-experiments)), or the test with people that would settle a decision that matters (G8).

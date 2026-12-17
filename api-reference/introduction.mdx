@@ -1,0 +1,62 @@
+---
+title: "API reference"
+sidebarTitle: "Introduction"
+description: "Base URLs, authentication, jobs, errors and the two answer formats."
+icon: "book-open"
+---
+
+## Base URL
+
+```text
+https://api.heatshot.ai
+```
+
+Endpoints tagged **Soon** in the sidebar are in the contract with their final parameters and answers, but not served
+yet.
+
+Every request sends `Authorization: Bearer <your key>` (see [Authentication](/authentication)) and a JSON body.
+
+## JSON or text
+
+Answers are JSON by default. Add `"answer": "text"` to get the compact text an agent reads: the numbers that decide a
+design change, in a few hundred words instead of thousands of JSON tokens. Both come from the same computation.
+
+## Jobs
+
+Work that takes longer than one request (simulated visits, batches) answers `202` with a job:
+
+```json
+{
+  "job_id": "job_...",
+  "kind": "scroll",
+  "status": "queued",
+  "poll": "/v1/jobs/job_...",
+  "poll_after_s": 10
+}
+```
+
+Poll `GET /v1/jobs/{job_id}` until `status` is `done` (the result is inside) or `failed`. `progress` tells you the
+phase and how far along it is.
+
+## Ids and how long things are kept
+
+Results are kept for 24 hours and belong to the key that made them: `analysis_id` (an analysis), `survey_id` (`srv_`,
+a captured page), `simulation_id` (`sim_`, a simulation) and `job_id` (`job_`). Another account's id answers `404`.
+
+## Errors
+
+```json
+{"error": {"code": "unknown_field", "message": "...", "fix": "...", "retryable": false}}
+```
+
+- `code`: a stable name to branch on.
+- `message`: what happened, in plain words.
+- `fix`: what to send instead, naming the route that helps.
+- `retryable`: whether the same request can succeed later (429 and 5xx usually are).
+
+Every endpoint accepts exactly its documented fields: an unknown one is refused with `400 unknown_field`, naming the
+closest accepted field.
+
+## Simulation endpoints
+
+Each page below says when to use the endpoint, every parameter with its default, and a runnable example.

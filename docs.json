@@ -1,0 +1,255 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "maple",
+  "name": "Heatshot Docs",
+  "description": "Heatshot predicts where people look on a design and how they move through a page, for coding agents and the people who build with them.",
+  "colors": {
+    "primary": "#FE4718",
+    "light": "#FE4718",
+    "dark": "#FE4718"
+  },
+  "background": {
+    "color": {
+      "light": "#F3F0EB",
+      "dark": "#111111"
+    }
+  },
+  "appearance": {
+    "default": "light",
+    "strict": false
+  },
+  "fonts": {
+    "heading": {
+      "family": "Geist",
+      "weight": 600
+    },
+    "body": {
+      "family": "Geist"
+    }
+  },
+  "styling": {
+    "codeblocks": {
+      "theme": {
+        "light": "github-light",
+        "dark": "vesper"
+      }
+    }
+  },
+  "logo": {
+    "light": "/logo/heatshot-lockup-light.svg",
+    "dark": "/logo/heatshot-lockup-dark.svg",
+    "href": "https://heatshot.ai"
+  },
+  "favicon": "/favicon.svg",
+  "contextual": {
+    "options": [
+      "copy",
+      "view",
+      "chatgpt",
+      "claude"
+    ]
+  },
+  "navbar": {
+    "links": [
+      {
+        "label": "Support",
+        "href": "https://heatshot.ai/support"
+      }
+    ],
+    "primary": {
+      "type": "button",
+      "label": "Get an API key",
+      "href": "https://heatshot.ai/account"
+    }
+  },
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "icon": "book",
+        "groups": [
+          {
+            "group": "Get started",
+            "pages": [
+              "index",
+              "quickstart/rest",
+              "quickstart/mcp",
+              "authentication"
+            ]
+          },
+          {
+            "group": "Concepts",
+            "pages": [
+              "concepts/simulation"
+            ]
+          },
+          {
+            "group": "MCP tools",
+            "pages": [
+              "mcp/index",
+              "mcp/simulate-visit",
+              "mcp/compare-and-iterate",
+              "mcp/analyze-session",
+              "mcp/tool-reference"
+            ]
+          },
+          {
+            "group": "Skills",
+            "pages": [
+              "skills/index",
+              "skills/guardrails",
+              "skills/improving-a-design",
+              "skills/auditing-a-page-and-visit",
+              "skills/comparing-and-ranking-variants",
+              "skills/reading-real-visits",
+              "skills/prioritising-and-shipping-experiments"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API reference",
+        "icon": "code",
+        "openapi": "/api-reference/openapi.json",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "api-reference/introduction"
+            ]
+          },
+          {
+            "group": "Simulation",
+            "pages": [
+              "api-reference/simulate/attention-over-time",
+              "api-reference/simulate/scroll",
+              "api-reference/simulate/scroll-read",
+              "api-reference/simulate/goal",
+              "api-reference/simulate/visit",
+              "api-reference/visits/replay",
+              "api-reference/simulate/compare",
+              "api-reference/simulations/get",
+              "api-reference/jobs/get"
+            ]
+          },
+          {
+            "group": "Attention",
+            "pages": [
+              "POST /v1/analyze",
+              "POST /v1/analyze-url",
+              "POST /v1/compare",
+              "POST /v1/rank",
+              "POST /v1/aois",
+              "GET /v1/findings/{analysis_id}",
+              "POST /v1/recommendations",
+              "GET /v1/analyses/{analysis_id}/screen",
+              "GET /v1/analyses/{analysis_id}/elements",
+              "POST /v1/elements"
+            ]
+          },
+          {
+            "group": "Jobs",
+            "pages": [
+              "POST /v1/batch"
+            ]
+          },
+          {
+            "group": "Uploads",
+            "pages": [
+              "POST /v1/uploads/link",
+              "PUT /v1/upload",
+              "GET /v1/local-survey/capture-survey.mjs",
+              "GET /v1/upload-page",
+              "POST /v1/uploads/import",
+              "POST /v1/uploads",
+              "PUT /v1/uploads/{upload_id}/parts/{n}",
+              "POST /v1/uploads/{upload_id}/complete"
+            ]
+          },
+          {
+            "group": "Reports",
+            "pages": [
+              "POST /v1/report-link/{analysis_id}",
+              "GET /v1/report/{analysis_id}",
+              "POST /v1/share/visit-report"
+            ]
+          },
+          {
+            "group": "Inspiration",
+            "pages": [
+              "POST /v1/inspiration",
+              "GET /v1/examples/{name}"
+            ]
+          },
+          {
+            "group": "Account",
+            "pages": [
+              "GET /v1/credits",
+              "GET /v1/usage",
+              "POST /v1/feedback"
+            ]
+          },
+          {
+            "group": "Service",
+            "pages": [
+              "GET /v1/health",
+              "GET /v1/whoami",
+              "GET /.well-known/oauth-protected-resource",
+              "GET /.well-known/oauth-protected-resource/mcp"
+            ]
+          },
+          {
+            "group": "MCP",
+            "pages": [
+              "POST /mcp"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "api": {
+    "playground": {
+      "display": "interactive"
+    },
+    "examples": {
+      "languages": [
+        "curl",
+        "python",
+        "javascript"
+      ]
+    }
+  },
+  "footer": {
+    "links": [
+      {
+        "header": "Heatshot",
+        "items": [
+          {
+            "label": "Home",
+            "href": "https://heatshot.ai"
+          },
+          {
+            "label": "Support",
+            "href": "https://heatshot.ai/support"
+          },
+          {
+            "label": "Terms",
+            "href": "https://heatshot.ai/terms"
+          },
+          {
+            "label": "Privacy",
+            "href": "https://heatshot.ai/privacy"
+          }
+        ]
+      }
+    ]
+  },
+  "seo": {
+    "indexing": "navigable",
+    "metatags": {
+      "theme-color": "#FE4718",
+      "og:site_name": "Heatshot Docs"
+    }
+  }
+}

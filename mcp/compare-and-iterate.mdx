@@ -1,0 +1,115 @@
+---
+title: "Compare versions & attention over time"
+sidebarTitle: "Compare & iterate"
+description: "Judge two page versions on a whole visit with compare_variants and add opt-in attention over time to single-screen checks."
+icon: "code-compare"
+---
+
+You do not need a separate tool for every simulation primitive. Two existing upfront tools — `compare_variants` and
+`analyze_image` / `analyze_url` — expose visit-level comparisons and screen-level attention timelines while keeping
+their existing defaults unchanged.
+
+## Compare two versions on a whole visit
+
+Pass `goal: "visit"` to `compare_variants` to judge a control page and 1 to 5 variants on how simulated visitors move
+through the whole page.
+
+- **Already simulated (`simulation_id`)**: pass `{"simulation_id": "sim_..."}` for the control and each variant. The
+  MCP server calls [`POST /v1/simulate/compare`](/api-reference/simulate/compare) once and relays the compact verdict.
+- **Not yet simulated (`url` or `survey_id`)**: pass `{"url": "https://..."}` or `{"survey_id": "srv_..."}` items. The
+  MCP server starts one simulated visit per version in parallel, forwards your `target_text` / `target` as the visit's
+  `goal` locator (`{"text"}`, `{"box"}`, or `{"id"}`), puts `found_when` top-level beside it, and forwards
+  `priorities`, `viewports`, `preset`, and `max_seconds`. When every survey is already cached, it waits inline and
+  returns the comparison; when a page must be captured first, it returns the running `job_id` entries with filled
+  `get_job` and follow-up `compare_variants` calls.
+
+```json Comparing two simulated visits by simulation_id
+{
+  "goal": "visit",
+  "control": { "simulation_id": "sim_control_id", "label": "Current landing" },
+  "variants": [
+    { "simulation_id": "sim_variant_id", "label": "Simpler hero + higher CTA" }
+  ]
+}
+```
+
+```json Comparing two public URLs with a visit goal and priorities
+{
+  "goal": "visit",
+  "control": { "url": "https://staging.example.com/v1", "target_text": "Start free trial" },
+  "variants": [
+    { "url": "https://staging.example.com/v2", "label": "Variant B" }
+  ],
+  "found_when": "seen",
+  "viewports": ["desktop", "mobile"],
+  "priorities": [
+    { "text": "Start free trial" },
+    { "text": "Pricing" }
+  ]
+}
+```
+
+### How the verdict is decided
+
+- **Winner only beyond `srd`**: a variant is named ahead only when a directional metric moves by more than its smallest
+  real difference (`srd`). Smaller shifts are reported as `"no resolvable difference"` alongside the largest measured
+  change and its margin.
+- **Goal first, context second**: per viewport, goal metrics (found before leaving, give-up rate, time to find) come
+  first, followed by priority deltas, reading, depth, and time on page.
+- **Like-with-like & page-length notes**: compare versions at the same priorities, goal, seed, panel, and visitor
+  settings; when pages differ in length, the answer carries a per-variant note so depth in screens and per-screen
+  numbers are read in context.
+
+<Info>
+  When `goal` is `focus`, `target`, `text_load`, or `hierarchy` (or omitted), `compare_variants` follows the single-screen
+  path byte-for-byte as before. Use `rank_preference` when you want to rank 2 to 11 single-screen creatives by likely
+  preference.
+</Info>
+
+## Opt-in attention over time on one screen
+
+Both `analyze_image` and `analyze_url` accept an optional `over_time` parameter backed by
+[`POST /v1/simulate/attention-over-time`](/api-reference/simulate/attention-over-time). Without `over_time`, both tools
+return the exact same answer as before.
+
+```json Adding attention over time to analyze_url
+{
+  "url": "https://heatshot.ai",
+  "priorities": [
+    { "selector": "#cta", "text": "Start free" },
+    { "text": "Pricing" }
+  ],
+  "over_time": {
+    "horizons_s": [1, 3, 5, 10],
+    "spans_s": [[0, 1], [1, 3]],
+    "onsets": [
+      { "box": [0.1, 0.7, 0.9, 0.85], "t_on_s": 2.0 }
+    ]
+  }
+}
+```
+
+Pass `over_time: true` for the defaults (`horizons_s: [1, 3, 5, 10]`, no extra spans or onsets), or pass an object with:
+
+- `horizons_s`: 1 to 8 timestamps in seconds (up to `60`).
+- `spans_s`: up to 6 `[t0, t1]` intervals in seconds.
+- `onsets`: up to 10 `{"box": [x0, y0, x1, y1], "t_on_s": seconds}` items for elements that appear after load (an element
+  inside an onset box gets no gaze before `t_on_s`).
+
+### What the timeline block shows
+
+- **Per-element reading**: priority elements are tagged `[priority #1]`, `[priority #2]`, and so on, followed by first
+  look time (`time_to_first_look_s`), `dwell_s`, `seen_by` (percentage 0 to 100% of people who have looked at least
+  once), and `read_by` (for text and headings). Any unmatched priority names appear on a `Priorities not found` line.
+- **Validated to 7 seconds**: every figure past `7` seconds — including `seen_by`, `read_by`, and a `time_to_first_look_s`
+  above `7` seconds — is explicitly marked `(held)` because the settled 5 to 7 s map is held rather than measured past
+  7 seconds.
+- **Whole-page follow-up**: on multi-screen `analyze_url` results with `over_time`, the answer appends a filled
+  `simulate_visit` next call so your agent can step up to scrolling and reading across the entire page.
+
+<Tip>
+  **Common mistakes when comparing versions:** render the control and every variant at the same viewport dimensions, use
+  `page_type: "product"` (or `content_type: "ecommerce"` on `analyze_image`) according to each tool's schema, and do not
+  pass `found_when` to `compare_variants` without naming a key element (`target_text` or `target`) on the control or
+  variant.
+</Tip>

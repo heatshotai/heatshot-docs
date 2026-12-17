@@ -1,0 +1,43 @@
+---
+title: "A stored simulation"
+sidebarTitle: "Read a simulation"
+description: "Use it to read a stored simulation again (no new run, no credits)."
+openapi: "/api-reference/openapi.json GET /v1/simulations/{simulation_id}"
+---
+
+
+<Info>
+  **Use it** to read a stored simulation again (no new run, no credits).<br/>
+  **Not for:** running a new one.<br/>
+  **Returns:** the simulation-v1 envelope, or compact text (`answer=text`).<br/>
+  **Next:** `POST /v1/simulate/compare`.
+</Info>
+
+## What you get back
+
+- The stored result exactly as the job returned it (`contract: simulation-v1`); `?viewport=` keeps one viewport.
+
+## Run it
+
+<Note>
+  Set `HEATSHOT_KEY` to your key first.
+</Note>
+
+<CodeGroup>
+```bash curl
+curl -sS https://api.heatshot.ai/v1/simulations/$SIMULATION_ID \
+  -H "Authorization: Bearer $HEATSHOT_KEY"
+```
+
+```python Python
+import os, time, requests
+
+API = "https://api.heatshot.ai"
+HEADERS = {"Authorization": f"Bearer {os.environ['HEATSHOT_KEY']}"}
+
+simulation_id = "..."  # from an earlier answer
+r = requests.get(f"{API}/v1/simulations/{simulation_id}", headers=HEADERS, timeout=60)
+r.raise_for_status()
+print(r.json())
+```
+</CodeGroup>

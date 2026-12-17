@@ -1,0 +1,169 @@
+---
+title: "Heatshot guardrails"
+description: "The guardrails every Heatshot workflow skill reads first."
+sidebarTitle: "Guardrails"
+---
+
+Every skill in this plugin opens by reading this file in full. It holds three things the skills rely on and do not
+repeat: Heatshot's product rules for how attention prediction is used and talked about (G1 to G9),
+the boundary that serious method sources draw for predictive and synthetic testing, and the facts about each Heatshot
+instrument, with its margin (G10). When a skill says "with its margin" or "inside the
+boundary", it means the lines below.
+
+## G1. Attention is a proxy for being seen
+
+Heatshot predicts where people look on a screen and what they are likely to see, read and reach. That is evidence
+about being seen. It is not evidence that anyone understood, clicked, signed up, bought or came back. Conversion is
+the goal the design serves; it is never what a Heatshot number shows. Say "the headline is now seen first by most
+viewers", never "this will lift sign-ups" or "this converts better".
+
+The method sources draw the same line:
+
+- CXL, on its PXL prioritisation model: "Does a high PXL score mean a test will win?" "No. PXL prioritizes which
+  hypotheses are stronger candidates to test; it does not predict the result of the experiment."
+- Nielsen Norman Group, on synthetic users: they "may capture trends in human behavior but not the magnitude of the
+  effects or the variability in the human data", and "Treat the data you acquire from synthetic users as hypotheses
+  that need testing."
+
+So a reading tells direction and the first seconds. It does not tell how big a business effect will be, or how much
+real visitors will vary.
+
+## G2. Every number with its margin
+
+Every number you report carries the margin the tool states for it, and the population it describes. A difference
+inside the margin is "no resolvable difference", and a tie is a valid, useful answer: it says the change did not move
+what was measured. Never round a tie into a winner, and never report a share, a chance or a depth without saying
+what it is a share of and whose behaviour it models. A number the tool gives without a measured margin (an `srd` of
+null, with the tool's note saying the smallest real difference is not measured yet) supports no verdict: report it
+with that note, never as a gain, a loss or a tie. A reading past 7 s is extrapolated, and the answer's note says so:
+report it with that label. The margins of each tool are in G10.
+
+## G3. Never present a prediction as recorded eye tracking
+
+Heatshot's numbers are predictions of a model checked against human eye tracking, and simulated visits played by a
+model visitor. They are not recordings of this user's visitors. Write "predicted", "simulated" or "a model visitor",
+never "users looked at", "visitors scrolled" or "eye tracking showed", unless the user gave you a real recording
+and the tool reports on it (heatshot:analyze_session).
+
+## G4. A goal and weighted priorities before measuring
+
+A reading means something only against what the screen is for. Before the first measurement, state the screen's
+purpose, the action it exists for, and the two to five elements that must be noticed, each with a weight for how
+much it matters (the `priorities` argument). The weight is importance, not a share of attention to reach. If the
+purpose is unclear from the code, the content and the user's words, ask the user.
+
+## G5. One change between measurements, rendered identically
+
+Compare versions that differ in the one thing you are testing and are rendered the same way: same viewport, same
+size, same content type, same state of the page, the same elements named the same way. For simulated visits,
+rendered the same also means simulated the same: every version gets the same visitor (`preset` or `dials`), the same
+`goal` and the same priorities, and the same `viewports`, `panel`, `found_when` and `goal_form`. The same settings
+repeat a visit's numbers exactly, and different settings move them by themselves. If two arms do not actually
+differ, or differ in more than the change under test, the experiment proves nothing; say so and run it again
+properly. When the result is "cannot tell", the next step is another experiment that can tell (a sharper change, a
+different goal or tool, the real test), not a verdict.
+
+## G6. The dominant problem first, and real alternatives
+
+Fix the problem that holds the most attention back from what matters, before anything cosmetic. When a competing
+image, a crowded hero or a broken order of reading is the problem, a button colour or a word change will not fix
+it. Explore several genuinely different directions (structure, imagery, hierarchy, content), not variations of one
+layout, before converging.
+
+## G7. Common sense beats a raw score
+
+A measured gain does not justify a design a person would reject on sight. Optimising toward a reading never
+outranks common sense: an attention reading says where eyes go, not whether the picture still makes sense. Report the
+number and keep the design sensible.
+
+## G8. When traffic exists, the real test decides
+
+Predicted attention is the evidence you have before traffic. When the page has enough traffic for a real experiment
+(an A/B test sized for the effect that matters), the real test decides and the prediction serves to choose what to
+test and to explain the result. Without traffic, ship with the attention-only claim (G1) and say what the real test
+would be.
+
+## G9. What you say to the user
+
+- Suggestions, not orders. Recommend; the user decides.
+- Say nothing about prices, plans or the user's account. If a tool answer says the account has run out, pass that
+  on; otherwise the account is not part of the design conversation.
+- Never tell the user, or yourself, that a line of work is finished because nothing more is worth asking. Say what
+  each answer offers next and what it would add, and let the user choose.
+- Never name, guess or describe the data sets, site lists or vendors behind Heatshot's model or its reference
+  designs. When a verdict compares an element with others, the comparison group is "selected best designs in the
+  category".
+
+## G10. The instruments: what each measures and its margin
+
+Tool names are written `heatshot:<tool>`. In Claude Code a tool's callable name ends in `__<tool>`: for example
+`mcp__heatshot__<tool>` when the user registered the server as `heatshot`, or `mcp__plugin_heatshot-skills_heatshot__<tool>`
+when the server comes with this plugin. Some are loaded up front and the rest are found by tool search. Every stored result is kept for 24 hours under the id its
+answer returns, and a later call reuses it without a new run: `analysis_id` (`an_…`) for a screen analysis,
+`simulation_id` (`sim_…`) for every simulated visit and every reading of a real recorded visit, and `survey_id`
+(`srv_…`) for a page survey that lets heatshot:simulate_visit run again fast with another preset, dials or goal; such a
+re-run answers a different question and does not compare with the first (G5).
+heatshot:get_analysis reads the full stored data of any of these ids.
+
+**A local or signed-in page.** heatshot:simulate_visit reads a page it cannot reach (localhost, a preview, a page
+behind a sign-in) from a page survey captured on this machine: heatshot:open_upload with `file_type: "zip"` answers
+with a one-line command that walks the page in a browser here, screen by screen on the viewports asked, and sends
+the survey to the upload link (`--put-url-file`); then heatshot:simulate_visit with `local_survey_upload_id`, the
+`viewports`, and a `preset` or a `goal`. Use the command exactly as that answer gives it: it carries the options for
+a signed-in session, steps to take before capturing (a banner to dismiss) and fields to mask, and a signed-in
+session's state is used for the walk and never put in the survey. The service reads only the uploaded screens and
+never visits the page. The answer returns a `survey_id`, reused for every follow-up visit of that build (another
+preset, dials or goal) with no new capture; after an edit, capture again. Two versions of a local page compare
+through heatshot:compare_variants with `goal: "visit"` by their `simulation_id`s, simulated with the same settings
+(viewports, priorities, goal, panel and visitor, G5).
+
+**One screen is the unit.** A screen is what a viewer sees at once in one viewport. A long page is read as several
+screens or as a simulated visit, never as one tall stitched image; a page too long to simulate at all is read screen by
+screen, with heatshot:analyze_url on its key screens.
+
+| Tool | What it answers | Margin |
+|---|---|---|
+| heatshot:analyze_url | a live public page, as screens (the fold, then scroll positions) on desktop 1440x900 and mobile 390x844: attention areas in viewing order, share of attention and chance of being seen in 1 s and 3 s per element, a verdict per priority, text load, contrast, findings | reads public pages; a page on localhost, a private network or behind a sign-in is read on this machine instead: a screen as a screenshot (heatshot:open_upload, then heatshot:analyze_image), a whole visit as a local page survey (below); with `over_time` (`true`, or chosen `horizons_s`, `spans_s` and `onsets`), adds the chance each priority is seen and read by each moment; past 7 s the settled 5 to 7 s picture holds and the reading is labelled extrapolated (G2) |
+| heatshot:analyze_image | one picture or PDF by `upload_id` or public address: the same readings for one screen | on a picture, elements are found from pixels and the answer says how sure it is; boxes read from a live page are exact; with `over_time`, the same time block, past 7 s labelled extrapolated |
+| heatshot:open_upload | a one-time link for a local file, and the ready next call; with `file_type: "zip"`, the one-line command that captures a local or signed-in page as a page survey on this machine and uploads it, and the next call heatshot:simulate_visit with `local_survey_upload_id` | one file, within 15 minutes; the upload id works for 24 hours |
+| heatshot:import_file | a file the user attached in a chat app, as an upload id | |
+| heatshot:list_elements | the elements found on a picture, with ids to name as priorities | |
+| heatshot:rescore_areas | the share, rank and chance of being seen of any area marked on a stored analysis | no new analysis; the way to see what happens outside the named priorities |
+| heatshot:get_findings | the checks a stored analysis did not pass, each with its evidence | a finding describes; it does not know intent (a background dimmed on purpose reads as low contrast) |
+| heatshot:get_analysis | every number of one screen of a stored analysis, or of a stored visit | |
+| heatshot:compare_variants | a control and 1 to 10 variants on a goal (focus, target, text load, hierarchy of priorities, or `visit`: simulated visits compared by stored `simulation_id` or by page address; a recorded visit is a different kind and does not compare with them) | names a winner only beyond the margin it can resolve and states that margin; for screens, on 2026-11-30 the stated margin was a difference smaller than 15% of the larger share of attention, or 4.5 focus points; for `visit`, each number has its own smallest real difference (`srd`) and anything inside it is "no resolvable difference", or no `srd` yet with the tool's note, which supports no verdict (G2); both arms must be simulated the same (G5); when the page lengths differ, the answer's per-variant note says so, and depth in screens and the per-screen numbers then compare pages of different length: read the per-priority numbers and say so; quote the margin the answer gives |
+| heatshot:rank_preference | 2 to 11 versions ordered by which people are likely to prefer by looks | when the answer marks the order not reliable, there is no resolvable preference: use another instrument (heatshot:compare_variants on the element that should be seen, or a preference test with people) |
+| heatshot:simulate_visit | a simulated visit to a page (a public `url`, a stored `survey_id`, or a local page survey by `local_survey_upload_id`) on the `viewports` desktop and mobile by a model visitor (a `preset`: bouncer, scanner, reader, explorer; or `dials` for interest and reading), played by a simulated visitor panel (`panel`: 100, 200 by default, or 500; 100 on a very long page when a step refuses 200, 500 for a tighter margin; compare versions at the same panel): when each priority is first seen, how much of it is read, gaze seconds, scroll depth, time on page, hesitation points; with a `goal`, whether the visitor finds it before leaving, the time to find it and the share that leave without finding it (the give-up rate). A `goal` names the target the way a priority is named (`text`, `id`, `selector`, `box`, or `box_css` with `viewport`, each with an optional `label`; a plain string is its text), `found_when` says what counts as finding it (`seen` by default, `evidence`, `clicked`), and `goal_form` how the visitor holds the task (`goal-p3` answers also say whether the visitor acted). The visitor reads the page's layout | returns a `survey_id` for fast re-runs and a `simulation_id`; `detail: "concise"` keeps the answer short and heatshot:get_analysis gives every stored number; answers at once when the survey is cached, otherwise a `job_id` for heatshot:get_job; a page that cannot be simulated as asked gets an answer that says so and names its fix, and repeating the same call unchanged gets the same answer; the survey it captured is kept (a capture that fails in the job still returns its `survey_id` through heatshot:get_job), so follow the fix on that `survey_id`: a re-run at the smaller `panel` (100) or without `dials` (the default visitors or a `preset`), or, when the answer says the page is too long to simulate, a shorter page or a section of it, or its key screens read with heatshot:analyze_url |
+| heatshot:analyze_session | one real recorded visit (a screen recording in mp4 or webm, or an rrweb replay, sent through heatshot:open_upload; or the user's PostHog replay through `connector`) read the same way as a simulated visit: per priority first seen, read share, gaze seconds; hesitation points | the answer is of "this one recorded visit", never of the page's visitors; the connector takes the user's own PostHog key, which is a secret: ask the user for it, pass it in the call, and never write it into a file, a commit, a log or your reply; uploads up to 25 MB; recordings cut at 10 minutes (the answer reports the share cut); on a video recording priorities are located by `box` or `text` and reading is empty; the connector's `host` is the region `us` or `eu`; typed text is masked and key presses are timing only; always a job (heatshot:get_job); stored under a `simulation_id`, not comparable with simulated visits |
+| heatshot:get_inspiration | real examples of the same kind of screen that do well on a point, with where attention falls on each when `detail` is true | an example that does not clear the goal says so; when none clears it, that kind of screen is generally weak on that point; image links last one hour |
+| heatshot:get_report | a link to a report a person can open | valid one hour |
+| heatshot:submit_batch, heatshot:get_job | many designs in the background, then their results; also the way long simulations finish | |
+| heatshot:send_feedback | tells the service how an answer served the task | |
+| heatshot:get_credits | the account, when the user asks about it | |
+
+What is known about the numbers, from measurements on real pages:
+
+- **The box decides the number.** The same button or headline reads a different share when it is found by its text,
+  by its full box or by a tight box. Name an element the same way in every version you compare.
+- **A bigger box holds more attention by its size, and the top of a screen gains by position.** A gain from growing
+  or moving an element is partly size and place; measure the same box on both versions before calling it a design
+  improvement.
+- **A comparison lists the named elements and one summary line.** What happens outside the list shows only in
+  heatshot:rescore_areas; a version can gain on every named element while the background still holds much of the
+  attention.
+- **A text that appears more than once on a screen is ambiguous** as an element name; give its box or selector.
+- **A winner can be declared on a light element** while the heaviest one shows no resolvable difference; read the
+  verdict per priority, heaviest first.
+- **A verdict compares within a class and size.** A text link named as a button is compared with buttons.
+- **The answer ends with what more is available** for that result (the next calls with their arguments filled in,
+  and for the composite tools a `Next:` line and machine-readable next calls). They are options, each saying what it
+  adds.
+
+## G11. A tool missing from your session
+
+An older server or a host without a tool simply does not list it. If the tool a stage needs is missing, say which
+one, use what exists (for example heatshot:analyze_url screen by screen instead of heatshot:simulate_visit, or
+heatshot:compare_variants on each screen instead of a `visit` comparison) and say what that leaves unanswered. If no
+Heatshot tool is available at all, say so and name, by their full names, the tools the stage would use, so the user
+knows what to connect; do the parts of the stage that need no measurement (the goal, the priorities, the hypothesis,
+the plan) and leave every number out. Never write a number no tool returned.

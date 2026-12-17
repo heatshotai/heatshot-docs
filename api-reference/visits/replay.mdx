@@ -1,0 +1,59 @@
+---
+title: "Gaze on a real recorded visit"
+sidebarTitle: "Replay a real visit"
+description: "Use it to predict where a REAL visitor looked during a recorded visit (a screen recording, a replay or an analytics session)."
+openapi: "/api-reference/openapi.json POST /v1/visits/replay"
+---
+
+
+<Info>
+  **Use it** to predict where a REAL visitor looked during a recorded visit (a screen recording, a replay or an analytics session).<br/>
+  **Not for:** simulated visitors (`POST /v1/simulate/visit`).<br/>
+  **Returns:** a job; when done, that visit's elements seen and read, its gaze over time and (on) its reading per moment.<br/>
+  **Next:** `POST /v1/simulate/visit` on the same page to compare with simulated visitors.
+</Info>
+
+## What you get back
+
+- `input`: what was read (a video, a replay JSON or an analytics session), its length and viewport.
+- `elements`: as in a visit, of this one recorded visit, with `gaze_over_time` (and reading per moment when on).
+- `elements_total` and `elements_shown`: how many elements the recording has and how many the answer lists.
+- `priorities` (when you name them): per priority, in your order, `label`, `weight`, `matched` (`matched: null` with the `reason` when it matched nothing).
+
+This endpoint answers `202` with a job. Poll [`GET /v1/jobs/{job_id}`](/api-reference/jobs/get) until it
+is `done`; the result is also kept for 24 hours at
+[`GET /v1/simulations/{simulation_id}`](/api-reference/simulations/get).
+
+## Run it
+
+<Note>
+  Set `HEATSHOT_KEY` to your key first.
+</Note>
+
+<CodeGroup>
+```bash curl
+curl -sS -X POST https://api.heatshot.ai/v1/visits/replay \
+  -H "Authorization: Bearer $HEATSHOT_KEY" \
+  -H "content-type: application/json" \
+  -d '{"upload_id": "upl_...", "url": "https://heatshot.ai", "viewport": "desktop"}'
+
+# then poll the job until its status is done (its id is in the answer above)
+curl -sS https://api.heatshot.ai/v1/jobs/$JOB_ID -H "Authorization: Bearer $HEATSHOT_KEY"
+```
+
+```python Python
+import os, time, requests
+
+API = "https://api.heatshot.ai"
+HEADERS = {"Authorization": f"Bearer {os.environ['HEATSHOT_KEY']}"}
+
+r = requests.post(f"{API}/v1/visits/replay", headers=HEADERS, json={"upload_id": "upl_...", "url": "https://heatshot.ai", "viewport": "desktop"}, timeout=120)
+r.raise_for_status()
+job = r.json()
+poll = f"{API}{job['poll']}"
+while job["status"] not in ("done", "failed"):  # poll until the job is done or failed
+    time.sleep(job.get("poll_after_s", 10))
+    job = requests.get(poll, headers=HEADERS, timeout=60).json()
+print(job.get("result") or job.get("error"))
+```
+</CodeGroup>

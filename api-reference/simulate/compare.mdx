@@ -1,0 +1,45 @@
+---
+title: "Compare simulated visits"
+sidebarTitle: "Compare simulations"
+description: "Use it to compare two to six stored simulations of the same kind and viewports (versions of a page): which numbers moved beyond their smallest real difference."
+openapi: "/api-reference/openapi.json POST /v1/simulate/compare"
+---
+
+
+<Info>
+  **Use it** to compare two to six stored simulations of the same kind and viewports (versions of a page): which numbers moved beyond their smallest real difference.<br/>
+  **Not for:** comparing still screens (`POST /v1/compare`).<br/>
+  **Returns:** per variant the deltas of each number with resolved true or false, and a verdict that names a winner only beyond the smallest real difference.<br/>
+  **Next:** change the weaker version, simulate it again with the same seed, compare.
+</Info>
+
+## What you get back
+
+- Per variant, every number's difference from the control with its smallest real difference and whether it is resolved, and a verdict.
+- `verdict`: a winner only beyond the smallest real difference, otherwise "no resolvable difference".
+
+## Run it
+
+<Note>
+  Set `HEATSHOT_KEY` to your key first.
+</Note>
+
+<CodeGroup>
+```bash curl
+curl -sS -X POST https://api.heatshot.ai/v1/simulate/compare \
+  -H "Authorization: Bearer $HEATSHOT_KEY" \
+  -H "content-type: application/json" \
+  -d '{"control": {"simulation_id": "sim_..."}, "variants": [{"simulation_id": "sim_..."}]}'
+```
+
+```python Python
+import os, time, requests
+
+API = "https://api.heatshot.ai"
+HEADERS = {"Authorization": f"Bearer {os.environ['HEATSHOT_KEY']}"}
+
+r = requests.post(f"{API}/v1/simulate/compare", headers=HEADERS, json={"control": {"simulation_id": "sim_..."}, "variants": [{"simulation_id": "sim_..."}]}, timeout=120)
+r.raise_for_status()
+print(r.json())
+```
+</CodeGroup>

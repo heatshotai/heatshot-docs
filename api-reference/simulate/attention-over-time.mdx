@@ -1,0 +1,48 @@
+---
+title: "Attention over time on one screen"
+sidebarTitle: "Attention over time"
+description: "Use it to see how attention on ONE screen unfolds in the first seconds: when each element is first looked at, seen and read by 1, 3, 5, 10 s, dwell, and where attention goes in a window."
+openapi: "/api-reference/openapi.json POST /v1/simulate/attention-over-time"
+---
+
+
+<Info>
+  **Use it** to see how attention on ONE screen unfolds in the first seconds: when each element is first looked at, seen and read by 1, 3, 5, 10 s, dwell, and where attention goes in a window.<br/>
+  **Not for:** scrolling a page (`POST /v1/simulate/scroll`); a still heat map alone (`POST /v1/analyze`).<br/>
+  **Returns:** per element seen-by and read-by at each horizon, time to first look, dwell and share per phase, each number with its smallest real difference; validated to 7 s; with grids: true, each span's attention map as numbers (a small grid) to draw where the gaze goes.<br/>
+  **Next:** change the screen and call again, or `POST /v1/simulate/visit` for the whole page.
+</Info>
+
+## What you get back
+
+- `elements`: per element of the screen, the chance it is seen (`seen_by`) and, for text, read (`read_by`) by each of `horizons_s`, the time to the first look and the dwell.
+- `spans`: attention inside each time span you asked for.
+- `validated` and `of`: what the numbers were checked against (up to 7 s) and whose looking they describe.
+- Each element you named carries its `priority` rank.
+- `priorities_not_found`: the names you gave that matched no element.
+
+## Run it
+
+<Note>
+  Set `HEATSHOT_KEY` to your key first.
+</Note>
+
+<CodeGroup>
+```bash curl
+curl -sS -X POST https://api.heatshot.ai/v1/simulate/attention-over-time \
+  -H "Authorization: Bearer $HEATSHOT_KEY" \
+  -H "content-type: application/json" \
+  -d '{"image_url": "https://heatshot.ai/shots/shop-a/base-12564787.jpg", "content_type": "ecommerce", "horizons_s": [1, 3, 5]}'
+```
+
+```python Python
+import os, time, requests
+
+API = "https://api.heatshot.ai"
+HEADERS = {"Authorization": f"Bearer {os.environ['HEATSHOT_KEY']}"}
+
+r = requests.post(f"{API}/v1/simulate/attention-over-time", headers=HEADERS, json={"image_url": "https://heatshot.ai/shots/shop-a/base-12564787.jpg", "content_type": "ecommerce", "horizons_s": [1, 3, 5]}, timeout=120)
+r.raise_for_status()
+print(r.json())
+```
+</CodeGroup>

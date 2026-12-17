@@ -1,0 +1,82 @@
+---
+title: "MCP tools overview"
+sidebarTitle: "Overview"
+description: "How Heatshot's 18 MCP tools fit together, which 5 load upfront, and how answers chain your agent to the next step."
+icon: "wrench"
+---
+
+The Heatshot MCP server gives coding agents 18 tools built for a design loop: measure a page or screen, inspect what
+draws the eye, compare versions, and measure again after editing. Connect your client first in
+[Quickstart (MCP)](/quickstart/mcp).
+
+## Five tools load upfront; thirteen load on search
+
+To keep your agent's context lean at startup, five entry and comparison tools declare `anthropic/alwaysLoad: true` and
+the other thirteen are found by tool search when needed.
+
+| You have | Tool to call | Loaded |
+| --- | --- | --- |
+| A live public page you want to check end to end (scrolling, reading, gaze over time, optional goal) | [`simulate_visit`](/mcp/simulate-visit) | Upfront |
+| A live public page you want screen-by-screen findings, contrast, and first-glance maps on | `analyze_url` | Upfront |
+| A local screenshot, mockup, or PDF on your machine | `open_upload` then `analyze_image` | Upfront |
+| A public image or PDF address | `analyze_image` | Upfront |
+| Two or more versions to judge on a goal (`focus`, `target`, `text_load`, `hierarchy`, or `visit`) | [`compare_variants`](/mcp/compare-and-iterate) | Upfront |
+| A real visitor recording (video, rrweb JSON, or PostHog session) | [`analyze_session`](/mcp/analyze-session) | Search |
+| 2 to 11 creative variants to rank by likely preference | `rank_preference` | Search |
+| A finished `analysis_id` or `simulation_id` to inspect in full | `get_analysis`, `get_findings`, `list_elements`, `rescore_areas`, `get_report` | Search |
+| A design issue you want public examples for | `get_inspiration` | Search |
+| Up to 50 images to process together, or a running job to check | `submit_batch`, `get_job` | Search |
+
+See the complete parameter and annotation table in [Tool reference](/mcp/tool-reference).
+
+## How tools chain an agent through the loop
+
+Every tool is designed so the agent does not have to guess what to call next:
+
+1. **Descriptions name their boundaries.** Every tool leads with what it does, includes a `Not for:` clause naming the
+   sibling tool for near-miss inputs, and ends with a `Common mistakes:` line covering frequent errors (such as sending
+   one tall full-page screenshot instead of calling `simulate_visit` or `analyze_url`).
+2. **Answers end with filled `Next:` calls.** Compact text answers stay sized for an agent's context window (under
+   2,000 tokens by default for `simulate_visit`) and close with ready-to-send `Next:` lines carrying real IDs
+   (`analysis_id`, `simulation_id`, `survey_id`, `job_id`) from the current run.
+3. **Structured `next_calls` on JSON and text-only results.** Every JSON tool (`open_upload`, `import_file`,
+   `rescore_areas`, `get_findings`, `get_analysis`, `get_report`, `submit_batch`, `get_job`, `send_feedback`,
+   `get_credits`, and text-only `get_inspiration`) and every picture-free text answer returns a machine-readable
+   `next_calls` array where each entry has the shape `{"name", "arguments", "why"}`.
+4. **Teaching refusals.** When a caller sends a mismatched argument — such as a web page address to `analyze_image`, a
+   local path instead of `open_upload`, or a private host — the server refuses before running any model and returns a
+   `Fix:` line with the exact tool and arguments to send instead.
+
+<Note>
+  Answers that attach pictures (heat maps or visit strips) intentionally omit `structuredContent` and carry their ready
+  calls in `Next:` text lines instead. Several MCP clients hide attached images when `structuredContent` is present.
+</Note>
+
+## Tool annotations
+
+Every tool declares explicit MCP annotations (`readOnlyHint`, `destructiveHint`, `openWorldHint`, and `idempotentHint`
+where a repeat matters):
+
+- **Read-only (`readOnlyHint: true`)**: single-shot measurement and read tools (`analyze_image`, `analyze_url`,
+  `compare_variants`, `rank_preference`, `list_elements`, `open_upload`, `import_file`, `get_analysis`, `get_findings`,
+  `rescore_areas`, `get_report`, `get_job`, `get_inspiration`, `get_credits`). Repeat calls on the same input within
+  the repeat window reuse the stored result without charging twice.
+- **Not read-only (`readOnlyHint: false`)**: tools that queue a job or write a record (`simulate_visit`,
+  `analyze_session`, `submit_batch`, `send_feedback`). On ChatGPT clients, metered measurement tools are also advertised
+  with `readOnlyHint: false` so confirmation prompts match connector rules.
+- **Destructive (`destructiveHint: false`)**: no Heatshot MCP tool deletes or mutates customer state.
+
+<CardGroup cols={2}>
+  <Card title="simulate_visit" icon="route" href="/mcp/simulate-visit">
+    Play a whole simulated visit across desktop and phone, with optional priorities and a task goal.
+  </Card>
+  <Card title="Compare & iterate" icon="code-compare" href="/mcp/compare-and-iterate">
+    Compare two versions on a whole visit and add opt-in attention over time to single-screen checks.
+  </Card>
+  <Card title="analyze_session" icon="video" href="/mcp/analyze-session">
+    Read a real visitor recording or PostHog session and compare it directly with a simulated visit.
+  </Card>
+  <Card title="Tool reference" icon="list" href="/mcp/tool-reference">
+    All 18 MCP tools, their arguments, annotations, and follow-up calls in one place.
+  </Card>
+</CardGroup>

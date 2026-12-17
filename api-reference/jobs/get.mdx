@@ -1,0 +1,44 @@
+---
+title: "A job's status and results"
+sidebarTitle: "Poll a job"
+description: "Use it to poll a job: a batch, an async page analysis or a simulation."
+openapi: "/api-reference/openapi.json GET /v1/jobs/{job_id}"
+---
+
+
+<Info>
+  **Use it** to poll a job: a batch, an async page analysis or a simulation.<br/>
+  **Not for:** starting work.<br/>
+  **Returns:** status and progress; when done the results (a simulation: its simulation-v1 envelope, or compact text with `answer=text`).<br/>
+  **Next:** poll again after poll_after_s; when done, read result.
+</Info>
+
+## What you get back
+
+- `status`: queued, running, waiting, done or failed, with `progress` (phase, done, total).
+- When done: `simulation_id` and `result`, the full answer. When failed: `error` with its `fix` and whether it is `retryable`.
+
+## Run it
+
+<Note>
+  Set `HEATSHOT_KEY` to your key first.
+</Note>
+
+<CodeGroup>
+```bash curl
+curl -sS https://api.heatshot.ai/v1/jobs/$JOB_ID \
+  -H "Authorization: Bearer $HEATSHOT_KEY"
+```
+
+```python Python
+import os, time, requests
+
+API = "https://api.heatshot.ai"
+HEADERS = {"Authorization": f"Bearer {os.environ['HEATSHOT_KEY']}"}
+
+job_id = "..."  # from an earlier answer
+r = requests.get(f"{API}/v1/jobs/{job_id}", headers=HEADERS, timeout=60)
+r.raise_for_status()
+print(r.json())
+```
+</CodeGroup>

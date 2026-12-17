@@ -1,0 +1,95 @@
+---
+title: "Simulate a full page visit"
+sidebarTitle: "simulate_visit"
+description: "Run one composite MCP tool to simulate scrolling, reading, gaze over time, and an optional task goal across desktop and phone."
+icon: "route"
+---
+
+`simulate_visit` is the broad MCP entry tool for checking a live public web page as a whole visit. Instead of calling
+separate capture, scroll, reading, and goal endpoints one by one, your agent makes one call and gets a compact summary
+for desktop and mobile, visit-strip pictures, and filled next calls.
+
+For the underlying REST primitive and JSON envelope, see [`POST /v1/simulate/visit`](/api-reference/simulate/visit) and
+[Simulated visits](/concepts/simulation).
+
+## When to use it
+
+- **Use `simulate_visit`** after building or editing a landing page, pricing page, or multi-screen web flow when you
+  want the big picture: time on page, scroll depth, reach by screen, reading blocks, key elements' first-seen time,
+  where visitors leave, and (with `goal`) how many find the target versus give up.
+- **Not for:** a single static screen or local screenshot (use `open_upload` then `analyze_image`), detailed
+  single-screen contrast and element findings (`analyze_url`), side-by-side version comparison
+  ([`compare_variants`](/mcp/compare-and-iterate)), design examples (`get_inspiration`), or real recorded user visits
+  ([`analyze_session`](/mcp/analyze-session)).
+
+## Key arguments
+
+Pass either `url` (a public `http` or `https` address) or `survey_id` (a cached `srv_...` ID from an earlier run).
+
+```json Example call with priorities and a task goal
+{
+  "url": "https://plausible.io",
+  "viewports": ["desktop", "mobile"],
+  "priorities": [
+    { "selector": "#pricing", "text": "Pricing" },
+    { "text": "Start free trial" }
+  ],
+  "goal": { "text": "Pricing" },
+  "found_when": "seen",
+  "renders": "strip",
+  "detail": "concise"
+}
+```
+
+| Parameter | What it controls | Default |
+| --- | --- | --- |
+| `url` / `survey_id` | Public page URL or stored `srv_...` ID to re-run quickly without re-capturing. | One required |
+| `viewports` (`devices`) | `["desktop"]` (1440x900), `["mobile"]` (390x844), or both. `devices` is accepted as an alias. | `["desktop", "mobile"]` |
+| `priorities` | 1 to 6 key elements in importance order. Locate by `selector`, `text`, `id`, or `box` / `box_css`; when `text` pairs with another locator, the locator finds the element and `text` names it. | Omitted |
+| `goal` | Optional task target: a plain string (normalized to `{"text": "..."}`) or an object with `text`, `id`, `selector`, `box`, or `box_css` + `viewport`, plus optional `label`. | Omitted |
+| `found_when` | Criterion when `goal` is set: `seen`, `evidence`, or `clicked`. | `seen` |
+| `goal_form` | Goal model variant when `goal` is set: `goal-p2`, `goal-p1`, or `goal-p3`. | `goal-p2` |
+| `preset` / `dials` | Visitor profile `bouncer`, `scanner`, `reader`, or `explorer`; or custom percentiles `{"interest": 0-100, "reading": 0-100}`. Do not combine both. | Population mix |
+| `panel` | Published simulated visitor panel size: `100`, `200`, or `500`. Use `100` on very long pages if a step refuses `200`, or `500` for a tighter margin; compare versions at the same panel. | `200` |
+| `mode` | Visitor simulation mode (`layout`). | `layout` |
+| `max_seconds` | Maximum simulated visit length in seconds (`10` to `300`). | `300` |
+| `page_type` | `auto`, `search`, `app`, `article`, `docs`, `landing`, `mixed`, `product`, `social`, `video`, or `unknown`. | `auto` |
+| `overlays` | `shown` (page as it loads) or `hidden` (hides cookie/consent banners and pop-ups by local page changes during capture; nothing clicked or accepted; leave out with `survey_id` to reuse that survey's mode). | `shown` |
+| `renders` | `strip` (one visit-strip image per viewport, up to two; `overlay` aliases `strip`) or `none` (text only). | `strip` |
+| `detail` | `concise` (stays under 2,000 tokens) or `detailed` (more reading blocks and elements). | `concise` |
+| `fresh` | `true` to capture the page again after editing instead of reusing your 24-hour cached survey. | `false` |
+
+## Cached surveys vs. fresh captures
+
+1. **Cached survey (`survey_cached: true`)**: `simulate_visit` polls the job inline (streaming keep-alives when a call
+   runs past 10 seconds) and returns the finished compact answer directly with visit-strip pictures and filled `Next:`
+   calls.
+2. **Fresh page capture (`survey_cached: false`)**: capturing and surveying a new page runs in the background so your
+   client does not time out. `simulate_visit` returns the `job_id` right away with `Next: get_job` filled in.
+3. **Reusing `survey_id`**: pass the returned `survey_id` (`srv_...`) back into `simulate_visit` to test a different
+   `preset` (such as `scanner` or `reader`), different `dials`, or a new `goal` in seconds without capturing the page
+   again.
+
+## Reading the compact answer
+
+Every finished answer is structured in a fixed order:
+
+- **Basis and scope**: who the numbers describe (for example, *"of 200 simulated first-time visitors"*), the validated
+  horizon, and the scope statement that attention is a proxy for visibility rather than clicks or conversion.
+- **Per-viewport sections (`desktop`, `mobile`)**: your `priorities` first in caller order (with an explicit reason if
+  any locator did not match), then the `goal` block when set (found before leaving, time to find, give-up rate, give-up
+  time and depth), then time on page (natural time and share cut by `max_seconds`), scrolling (never-scroll share, first
+  scroll, depth reached, reach by screen, where visitors leave, returns up), reading, top reading blocks, and key
+  elements. Every headline number states its `±` smallest real difference or *"margin not measured"*.
+- **Visit strips**: when `renders` is `strip`, up to two composed visit-strip pictures (one per viewport) are attached
+  right after the text.
+- **IDs and `Next:` calls**: `simulation_id` (`sim_...`) and `survey_id` (`srv_...`) are kept for 24 hours, followed by
+  filled `Next:` calls to `compare_variants`, `analyze_url`, `get_inspiration`, `simulate_visit` (reusing `survey_id`
+  with another preset), `get_analysis` (passing `analysis_id: "sim_..."` and `max_elements` when the element list was
+  trimmed), and `send_feedback`.
+
+<Warning>
+  **Common mistakes:** do not take one tall full-page screenshot of a long page and send it to `analyze_image` — pass
+  the public URL to `simulate_visit` or `analyze_url`. Do not pass `localhost`, private-network addresses, or pages
+  behind a login: screenshot individual screens locally and send them through `open_upload` and `analyze_image`.
+</Warning>

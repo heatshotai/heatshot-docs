@@ -1,0 +1,41 @@
+---
+title: "Heatshot Docs"
+sidebarTitle: "Overview"
+description: "Predict where people look on a design and how they move through a page, from your agent or your code."
+icon: "house"
+mode: "custom"
+---
+
+
+<div className="px-5 pt-10 pb-24 lg:pt-14 max-w-4xl mx-auto text-center">
+  <img src="/images/home/hero-light.webp" width="1800" height="1105" alt="A small orange agent at the foot of a big computer whose screen shows a website with a heat map over it" className="block dark:hidden mx-auto w-full max-w-3xl h-auto pointer-events-none" />
+  <img src="/images/home/hero-dark.webp" width="1800" height="1105" alt="A small orange agent at the foot of a big computer whose screen shows a website with a heat map over it" className="hidden dark:block mx-auto w-full max-w-3xl h-auto pointer-events-none" />
+
+  <h1 className="hs-home-title mt-6 text-[2.4rem] leading-[1.02] lg:text-[3.25rem] font-semibold tracking-tighter text-gray-950 dark:text-zinc-50">
+    Let your agent see where human eyes land
+  </h1>
+  <p className="hs-home-lead mt-5 mx-auto max-w-xl text-lg leading-snug text-gray-600 dark:text-zinc-400">
+    Predict where people look on a screen and how they move through a page, from the MCP server or the REST API.
+  </p>
+  <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+    <a href="/quickstart/mcp" className="hs-button-primary inline-flex h-11 items-center rounded-md px-5 text-[15px] font-medium no-underline border-b-0">MCP quickstart</a>
+    <a href="/quickstart/rest" className="hs-button-secondary inline-flex h-11 items-center rounded-md px-5 text-[15px] font-medium no-underline border-b-0">REST quickstart</a>
+  </div>
+
+  <div className="mt-16 text-left">
+    <CardGroup cols={2}>
+      <Card title="Connect your agent" icon="plug" href="/quickstart/mcp">
+        Add the MCP server to Claude Code, Cursor or any MCP client in one command.
+      </Card>
+      <Card title="Your first REST call" icon="rocket" href="/quickstart/rest">
+        Measure where people look on a screen with one HTTP call.
+      </Card>
+      <Card title="Simulated visits" icon="eye" href="/concepts/simulation">
+        How people scroll, read and look through a whole page over time.
+      </Card>
+      <Card title="API reference" icon="code" href="/api-reference/introduction">
+        Every endpoint, every parameter and its default.
+      </Card>
+    </CardGroup>
+  </div>
+</div>

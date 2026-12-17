@@ -1,0 +1,86 @@
+---
+title: "Quickstart: REST API"
+sidebarTitle: "Quickstart (REST)"
+description: "Measure where people look on a screen with one HTTP call."
+icon: "rocket"
+---
+
+Every endpoint lives under one base URL and takes a JSON body. Responses are JSON by default; add `"answer": "text"` and
+you get the short text an agent reads instead.
+
+<Steps>
+  <Step title="Get an API key">
+    Sign in at [heatshot.ai](https://heatshot.ai/sign-in) and make a key on your account page. Keys start with `hsk_`.
+    Keep it in an environment variable, never in code you commit:
+
+    ```bash
+    export HEATSHOT_KEY="hsk_..."
+    ```
+  </Step>
+  <Step title="Analyze one screen">
+    Send a screenshot by its public URL (or as base64 in `image_b64`, or as an upload). `content_type` tells the model
+    what kind of design it is looking at.
+
+    <CodeGroup>
+    ```bash curl
+    curl -sS https://api.heatshot.ai/v1/analyze \
+      -H "Authorization: Bearer $HEATSHOT_KEY" \
+      -H "content-type: application/json" \
+      -d '{"image_url": "https://heatshot.ai/shots/shop-a/base-12564787.jpg", "content_type": "ecommerce", "answer": "text"}'
+    ```
+
+    ```python Python
+    import os, requests
+
+    r = requests.post(
+        "https://api.heatshot.ai/v1/analyze",
+        headers={"Authorization": f"Bearer {os.environ['HEATSHOT_KEY']}"},
+        json={"image_url": "https://heatshot.ai/shots/shop-a/base-12564787.jpg", "content_type": "ecommerce", "answer": "text"},
+        timeout=120,
+    )
+    r.raise_for_status()
+    print(r.json()["text"])
+    ```
+
+    ```javascript JavaScript
+    const r = await fetch("https://api.heatshot.ai/v1/analyze", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${process.env.HEATSHOT_KEY}`, "content-type": "application/json" },
+      body: JSON.stringify({ image_url: "https://heatshot.ai/shots/shop-a/base-12564787.jpg", content_type: "ecommerce", answer: "text" }),
+    });
+    if (!r.ok) throw new Error(await r.text());
+    console.log((await r.json()).text);
+    ```
+    </CodeGroup>
+
+    The answer names what people notice first, the share of attention on each element, the chance each is seen in the
+    first 1 and 3 seconds, and the findings worth acting on. It carries an `analysis_id` you can reuse for 24 hours.
+  </Step>
+  <Step title="Say what the screen is for">
+    A reading is most useful against a goal. Name the elements that matter with `priorities` (most important first) and
+    each one gets a verdict:
+
+    ```bash
+    curl -sS https://api.heatshot.ai/v1/analyze \
+      -H "Authorization: Bearer $HEATSHOT_KEY" \
+      -H "content-type: application/json" \
+      -d '{"image_url": "https://heatshot.ai/shots/shop-a/base-12564787.jpg", "content_type": "ecommerce", "answer": "text",
+           "priorities": [{"text": "Add to cart", "weight": 2}, {"text": "Field Lamp", "weight": 1}]}'
+    ```
+  </Step>
+  <Step title="Change one thing, measure again">
+    Compare the new version with the old one by their ids: `POST /v1/compare` names a winner only when the difference is
+    larger than the model can resolve.
+  </Step>
+</Steps>
+
+<Tip>
+  To see how people move through a whole page over time (scrolling, reading, finding something), use the
+  [simulation endpoints](/concepts/simulation).
+</Tip>
+
+## Errors
+
+Every error is JSON: `{"error": {"code", "message", "fix", "retryable"}}`. `fix` says what to send instead, and
+`retryable` says whether the same request can succeed later. An unknown field is refused with the closest accepted
+name, so a typo never passes silently.

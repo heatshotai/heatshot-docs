@@ -1,0 +1,105 @@
+---
+title: "Analyze a real recorded visit"
+sidebarTitle: "analyze_session"
+description: "Read a real user's screen recording, rrweb replay, or PostHog session and compare it directly with simulate_visit."
+icon: "video"
+---
+
+`analyze_session` reads a real recorded visit through [`POST /v1/visits/replay`](/api-reference/visits/replay) and
+returns an answer in the same compact shape as [`simulate_visit`](/mcp/simulate-visit), ending with a filled
+`simulate_visit` call on the same page. That lets your agent separate *"never seen"* from *"seen but ignored"* on real
+traffic and check simulated visits against real ones.
+
+## Inputs: local upload or PostHog connector
+
+Give **exactly one** of `upload_id` or `connector`:
+
+<Tabs>
+  <Tab title="Local file (open_upload)">
+    For a local screen recording (`.mp4` or `.webm`) or an rrweb session-replay `.json` file, upload it first with
+    `open_upload`, then pass the returned `upload_id` to `analyze_session`:
+
+    ```json Analyzing an uploaded recording
+    {
+      "upload_id": "upl_0123456789abcdef",
+      "url": "https://example.com/pricing",
+      "viewport": "desktop",
+      "setting": "recorded",
+      "priorities": [
+        { "text": "Start free trial" },
+        { "text": "Enterprise plan" }
+      ],
+      "renders": "strip"
+    }
+    ```
+  </Tab>
+  <Tab title="PostHog session (connector)">
+    Pull a PostHog Cloud session directly by region, project ID, and session ID:
+
+    ```json Analyzing a PostHog Cloud session
+    {
+      "connector": {
+        "kind": "posthog",
+        "host": "us",
+        "project_id": "12345",
+        "session_id": "018f4b2c-1234-7000-8000-abcdef012345",
+        "api_key": "phx_..."
+      },
+      "url": "https://example.com/pricing",
+      "viewport": "desktop",
+      "setting": "recorded",
+      "reading": true,
+      "renders": "strip"
+    }
+    ```
+  </Tab>
+</Tabs>
+
+| Parameter | What it controls | Default |
+| --- | --- | --- |
+| `upload_id` | Stored upload ID (`upl_...`) from `open_upload` for a `.mp4`, `.webm`, or rrweb `.json` recording. Exclusive with `connector`. | One required |
+| `connector` | PostHog connector object: `kind` (`"posthog"`), `host` (`"us"` or `"eu"` — a cloud region enum, never an arbitrary URL), plain `project_id`, plain `session_id`, and `api_key`. Exclusive with `upload_id`. | One required |
+| `url` | Optional page URL shown in the recording (used in the follow-up `simulate_visit` call; user info and credential query parameters are stripped). | Omitted |
+| `viewport` | Recorded viewport: `desktop` or `mobile`. | Inferred from recording |
+| `setting` | `recorded` (uses the whole recording including future cursor/scroll motion) or `live` (causal, past input only). | `recorded` |
+| `reading` | `true` to estimate reading shares on event replays; `false` to skip reading. | `true` |
+| `priorities` | 1 to 6 key elements to track first (matched by text or box on video, or page locators on event replays). | Omitted |
+| `renders` | `strip` (up to two visit-strip pictures) or `none` (text only). | `strip` |
+
+<Warning>
+  `analyze_session` does **not** accept a `recording_url` parameter and never fetches a caller-supplied address. Local
+  recordings always go through `open_upload`, and `connector.host` only accepts `"us"` or `"eu"`.
+</Warning>
+
+## Privacy, limits, and secret handling
+
+`analyze_session` is a Tier-3 boundary tool and enforces strict guardrails before and after the API call:
+
+- **Pre-send validation**: missing/dual sources, `recording_url`, non-region `connector.host` values, or malformed IDs
+  are refused locally before any network request is made.
+- **API key protection**: `connector.api_key` is sent only inside the request body to the replay route. It is never
+  placed in HTTP headers, never logged in refusal telemetry, and automatically redacted from refusal `Fix:` lines, error
+  text, picture labels, and URL query strings.
+- **Typed text masked**: typed text and keystroke values in replays are masked; key presses are used only as timing
+  events (*"a key was pressed"*).
+- **Upload retention and caps**: uploads use the same private per-account store as `open_upload` (single-use upload link
+  expires in 15 minutes, `upload_id` works for 24 hours for that account only, deleted within 48 hours). Recordings are
+  capped at 25 MB and read up to their first 10 minutes (if a recording is longer, the answer reports the exact share
+  left out).
+
+## Reading the answer
+
+`analyze_session` queues a job (`readOnlyHint: false`, `idempotentHint: false`) and returns a `job_id` with `get_job`
+as the ready next call. When done (or read later via `get_analysis` with the `simulation_id`), the compact text
+reports:
+
+- **Input summary**: recording kind (`video`, `rrweb`, or `posthog`), duration, viewport, `setting`, whether reading was
+  on, and any cut share past 10 minutes.
+- **Priorities and elements**: first-seen time, read share, and gaze seconds per element (explicitly distinguishing
+  *"never seen"* from *"seen briefly"*), noting on video recordings that reading is not measured without DOM events.
+- **Hesitations (never fabricated)**: pauses of 2 seconds or longer are reported only when the recording carries
+  explicit `pauses` / `hesitations` or at least two scroll-position ticks spanning 2 seconds. A pause held to the end of
+  the visit is labelled as where the visit ended rather than a mid-visit hesitation; if the gaze trace carries no scroll
+  positions, the answer says hesitations could not be read rather than claiming none occurred.
+- **Next calls**: a ready `simulate_visit` call on the same page and viewport (carrying your `priorities`), plus
+  `get_analysis` (with `max_elements` when the element list was trimmed) and `send_feedback`.

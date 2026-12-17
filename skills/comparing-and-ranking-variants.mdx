@@ -1,0 +1,118 @@
+---
+title: "Comparing and ranking variants"
+description: "Judges versions of a screen, page, ad, banner or thumbnail that already exist - whether the elements that matter get seen, with heatshot:compare_variants on a goal (hierarchy, target, focus, text load, or simulated visits of two pages, local builds included), naming a winner only beyond the margin it resolves, and which version people prefer by looks, with heatshot:rank_preference. Use when the versions are given and the question is which to choose (\"A or B\", \"which hero is stronger\", \"rank these creatives\", \"which banner do people like\", \"did my change help\", \"before and after\"); to create new versions of a design, use improving-a-design."
+sidebarTitle: "Comparing and ranking variants"
+---
+
+<Note>
+In Claude Code this workflow comes with the Heatshot skills plugin as the `comparing-and-ranking-variants` skill; in other agent hosts it is the `comparing-and-ranking-variants` prompt of the Heatshot MCP server.
+</Note>
+
+Read [the guardrails](/skills/guardrails) in full before anything else. What follows relies on it: the
+margins in G10, the experiment rules in G5, no margin no verdict in G2, and the claim boundary of G1 and G3.
+
+## Where this sits
+
+Stage S6 of the lifecycle, the predictive test: the inner design loop that runs in minutes, before any visitor sees
+a version. It answers two questions attention keeps apart. Of these versions, which gets what matters seen, by more
+than the model can resolve? And which do people like the look of? The stage closes on a winner beyond the margin
+with no weighted priority broken, or preference tiers; or on an honest tie, or an order marked not reliable, that
+sends the work to another, sharper experiment, a test with people, or the real test. The stage map is in
+[the lifecycle page](/skills/index).
+
+## What the practice says
+
+- A comparison is an experiment. The Lean UX and CRO sources treat a variant as a test of a stated hypothesis with a
+  success criterion written before the build; Heatshot's product rules carry the same discipline (G4, G5): the goal
+  and weighted priorities first, one change between the arms, identical rendering, and "cannot tell" means designing
+  another experiment, not declaring a result.
+- CXL, on its PXL model: it "prioritizes which hypotheses are stronger candidates to test; it does not predict the
+  result of the experiment." A predicted winner is the same kind of evidence: it says which version is likelier to
+  be seen as intended, not which will win with real traffic (G1, G8).
+- Nielsen Norman Group on synthetic users: they "may capture trends in human behavior but not the magnitude of the
+  effects or the variability in the human data". Report the direction and the margin; do not turn a predicted
+  difference into a size of business effect.
+- The Design Council, on the Double Diamond: "Delivery involves testing out different solutions at small-scale,
+  rejecting those that will not work and improving the ones that will." The predictive test is that small scale,
+  before traffic.
+- Nielsen Norman Group, on testing visual design: "Since you are not the user, what looks good to you and your team
+  might not resonate with your audience." And: "It's important to present behavioral tasks first and aesthetic
+  assessments afterward." Appeal and behaviour are separate questions: being seen is heatshot:compare_variants,
+  being liked is heatshot:rank_preference. Preference is not behaviour: a design people prefer is not thereby the one
+  they act on (G1).
+
+## Being seen: heatshot:compare_variants
+
+It takes a control and one to ten variants and a goal:
+
+| Goal | What it judges |
+|---|---|
+| `hierarchy` | the weighted priorities, read in order of weight; the first resolved change decides |
+| `target` | attention on one named element |
+| `focus` | how concentrated attention is |
+| `text_load` | how much there is to read at first glance (less is better) |
+| `visit` | simulated visits: reach, read share, depth, time to find a goal and give-up, per number against its smallest real difference (`srd`), or none yet and so no verdict (G2) |
+
+Items are earlier analyses by `analysis_id` (no new run), uploads by `upload_id`, or image addresses; a local file
+goes through heatshot:open_upload first. For `visit`, simulated visits only: stored by `simulation_id`, or public
+page addresses (`url`), which it simulates first. Two builds of a page this machine serves (localhost, a preview, a
+page behind a sign-in) are each captured as a local page survey and simulated (G10): heatshot:open_upload with
+`file_type: "zip"`, the one-line capture command its answer gives (`--put-url-file`), heatshot:simulate_visit with
+`local_survey_upload_id`; then their `simulation_id`s go here. A recorded visit is a different kind and does not
+compare with simulated ones ([reading-real-visits](/skills/reading-real-visits) reads it beside them).
+
+The answer says, per priority, gained, lost or no resolvable difference, names a winner only beyond the margin it
+states, and ends with what more is available: heatshot:get_analysis with the comparison's id for every number,
+heatshot:rescore_areas for what happened outside the named elements, heatshot:get_report for a link a person can open.
+
+What decides whether the answer means anything (G10):
+
+- Both arms name the same elements the same way. The box decides the number; a text that appears twice on a screen is
+  ambiguous; a box given once does not follow an element that moved, its `text` does.
+- Both arms are rendered the same: viewport, size, content type, page state. A version that is larger or moved up
+  gains by size and position; measure the same box on both before calling it a design gain.
+- A winner can rest on a light element while the heaviest shows no resolvable difference. Read the per-priority
+  result heaviest first.
+- The comparison lists the named elements. A version can gain on all of them while something unnamed still holds the
+  attention; heatshot:rescore_areas shows it.
+- For `visit`, both arms are simulated the same (G5): the same visitor (`preset` or `dials`), goal, `found_when`,
+  `goal_form`, priorities, viewports and panel. Stored simulations made with other settings do not compare: simulate
+  again with matching settings (a stored `survey_id` makes that fast), or give the page addresses so it simulates
+  both the same way.
+- For `visit`, when the pages differ in length the answer's per-variant note says so; depth in screens and the
+  per-screen numbers then compare pages of different length, so read the per-priority numbers and say so.
+- For first-second questions, heatshot:analyze_image or heatshot:analyze_url with `over_time` on each version gives
+  seen-by and read-by per priority; a reading past 7 s is labelled extrapolated (G2).
+
+## Being liked: heatshot:rank_preference
+
+It takes two to eleven versions (earlier analyses by `analysis_id` with no new run, uploads by `upload_id`, or image
+addresses) and returns each version's chance of being preferred over the others in this set. Versions closer than
+the measurable difference share a tier, "no clear preference". The versions differ in the variable under test and
+are shown the same way (G5); otherwise the preference measures the difference in presentation.
+
+When the answer marks the order not reliable, there is no resolvable preference (G10): tell the user that the
+ranking does not settle the question, then offer what can: heatshot:compare_variants on the element that should be
+seen, with heatshot:analyze_image `over_time` for the first seconds, or a preference test with people.
+
+## When a tool is missing
+
+Say which (G11). When heatshot:compare_variants with `goal: "visit"` is missing, heatshot:simulate_visit on each page
+and a side-by-side of its numbers is what exists, without the resolved verdict; say so. When no comparison tool
+exists, analyse each version with the same priorities and say that no margin was applied. heatshot:compare_variants
+does not stand in for heatshot:rank_preference: it answers a different question, and its result is reported as that
+question's answer.
+
+## What this stage produces
+
+- The goal and the weighted priorities the comparison used, how each element was named, what the versions differ
+  in, and that they were rendered (and, for visits, simulated) the same way.
+- Per priority, heaviest first: gained, lost or no resolvable difference, with the margin the answer stated; for
+  visits, per number against its `srd`, or no verdict without one.
+- The verdict: a winner beyond the margin, or no resolvable difference. A tie is an answer.
+- For preference: the tiers, each version's chance of being preferred, which versions share a tier, and the
+  answer's own note when it marks the order not reliable.
+- Anything the comparison could not see (outside the named elements, a rendering difference).
+- The next experiment when the answer is "cannot tell", or the real test when the page has traffic (G8).
+- The claims stay at attention and looks: "version B's headline is seen first by more viewers, beyond the margin",
+  "people are likely to prefer the look of A", never "B will convert better" or "A will get more clicks" (G1, G3).

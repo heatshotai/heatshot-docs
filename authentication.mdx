@@ -1,0 +1,48 @@
+---
+title: "Authentication and credits"
+sidebarTitle: "Authentication"
+description: "How to send your key, how credits are counted, and how to check what you have left."
+icon: "key"
+---
+
+## Your key
+
+Every endpoint except `GET /v1/health` needs a credential in the `Authorization` header:
+
+```bash
+Authorization: Bearer hsk_...
+```
+
+- **API keys** (`hsk_...`) are made on your account page at [heatshot.ai](https://heatshot.ai/account). Use one per
+  program or machine, so you can revoke one without touching the others.
+- **MCP clients** sign in through the browser instead (see [Quickstart: MCP](/quickstart/mcp)); the client keeps the
+  sign-in, so there is no key to copy.
+
+`GET /v1/whoami` tells you whether a credential works, without doing anything else. A missing or wrong key answers
+`401 unauthorized`.
+
+<Warning>
+  Keep keys out of code you commit and out of anything you share. If one leaks, delete it on your account page and
+  make a new one.
+</Warning>
+
+## Credits
+
+Every call that runs the model uses credits from your account; reading something you already have does not.
+
+- **Charged on success only.** A call that fails, or is refused before anything runs, costs nothing. A long job holds
+  its credits when it starts and is charged only when it finishes.
+- **Reading back is free.** Fetching a stored result (`GET /v1/simulations/{id}`, `GET /v1/jobs/{id}`, an analysis's
+  findings or elements) and comparing stored simulations run no model.
+- **Every answer says what it used.** The JSON answer carries `credits` for the call.
+
+Check your balance at any time:
+
+```bash
+curl -sS https://api.heatshot.ai/v1/credits -H "Authorization: Bearer $HEATSHOT_KEY"
+```
+
+It answers your plan, the credits left this period and when the period ends. It is free and changes nothing.
+
+When credits run out, the next call says so and points to your account page, where you can add more. Your key keeps
+working once you do: no new key, no reinstall.
