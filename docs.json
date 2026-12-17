@@ -97,12 +97,7 @@
             "group": "Skills",
             "pages": [
               "skills/index",
-              "skills/guardrails",
-              "skills/improving-a-design",
-              "skills/auditing-a-page-and-visit",
-              "skills/comparing-and-ranking-variants",
-              "skills/reading-real-visits",
-              "skills/prioritising-and-shipping-experiments"
+              "skills/design-loop"
             ]
           }
         ]

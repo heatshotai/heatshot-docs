@@ -1,12 +1,27 @@
-# Heatshot developer docs
+# Heatshot developer docs & agent skill
 
-The source of the Heatshot developer documentation at https://heatshot.ai/docs: the quickstarts, the concepts and the
-API reference of the Heatshot API and MCP server.
+The source of the Heatshot developer documentation at https://heatshot.ai/docs (quickstarts, concepts, API reference,
+and MCP guide) and the public Heatshot `design-loop` agent skill (`.agents/skills/design-loop/`).
 
 This repository is published from Heatshot's own sources, and every publish replaces its contents: a change made here
 does not last. To report a mistake in the docs, write to support@heatshot.ai.
 
-## Preview locally
+## Install the `design-loop` skill
+
+Universal (`agentskills.io`, add `-g` for user-global install):
+
+```bash
+npx skills add bakharew/heatshot-docs --skill design-loop
+```
+
+Claude Code plugin (bundles both the `design-loop` skill and the Heatshot MCP server):
+
+```bash
+claude plugin marketplace add bakharew/heatshot-docs
+claude plugin install heatshot@heatshot-docs
+```
+
+## Preview docs locally
 
 ```bash
 npx mint dev

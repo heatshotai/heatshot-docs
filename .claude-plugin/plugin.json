@@ -1,0 +1,25 @@
+{
+  "name": "heatshot",
+  "version": "1.0.0",
+  "description": "The Heatshot design-loop skill: principle-driven UI and UX iteration paired with first-screen attention and whole-visit simulation on desktop and mobile.",
+  "author": {
+    "name": "Heatshot"
+  },
+  "homepage": "https://heatshot.ai",
+  "skills": [
+    "./.agents/skills/design-loop"
+  ],
+  "mcpServers": {
+    "heatshot": {
+      "type": "http",
+      "url": "https://api.heatshot.ai/mcp"
+    }
+  },
+  "keywords": [
+    "ux",
+    "design",
+    "design-loop",
+    "attention",
+    "heatshot"
+  ]
+}

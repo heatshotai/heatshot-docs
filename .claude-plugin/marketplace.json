@@ -1,0 +1,14 @@
+{
+  "name": "heatshot-docs",
+  "description": "Heatshot agent skills and developer documentation.",
+  "owner": {
+    "name": "Heatshot"
+  },
+  "plugins": [
+    {
+      "name": "heatshot",
+      "source": "./",
+      "description": "The Heatshot design-loop skill for UI and UX iteration with first-screen attention and whole-visit simulation."
+    }
+  ]
+}

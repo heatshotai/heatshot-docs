@@ -1,2 +1,4 @@
 README.md
 .heatshot-export.json
+.agents/
+.claude-plugin/

@@ -1,9 +1,14 @@
 {
  "export": "bakharew/heatshot-docs",
  "files": {
-  ".mintignore": "6dcb94b109e940e734fc3996348251810d4ef664986c6cedc28cede75ebdc81b",
+  ".agents/skills/design-loop/SKILL.md": "1423cf5880eb02af47110b0c2dea5bb9cb4de796fab7d2b2a8434a13f4fc8397",
+  ".agents/skills/design-loop/references/heatshot.md": "88c6f9fd0393b2e1b9b89a7c0c48852ad843af1b0f36e0808d307ed7e5fdf565",
+  ".agents/skills/design-loop/references/principles.md": "b64ca611708574c10fea0614bb7ae49e91b5f77dd240e4a45c05421224c79ff4",
+  ".claude-plugin/marketplace.json": "de82d0981db73d8b0a9c996bd1a12975cf035f33c80b11744c1ab12f1e16d529",
+  ".claude-plugin/plugin.json": "3f82e380a9563452be3c992ab5b2f3f7a415fbf6e9b42dd82c1331646beedd14",
+  ".mintignore": "444fd4f3d7f5c2b25fdc121e98c45976c254afa482895dc7bc407f232d52a738",
   "LICENSE-GeistMono.txt": "930853ee1daa68554d9e35c8a9175affb74f699fad9a5da6ee5ebe76379d9137",
-  "README.md": "0acab2db3538360fb2732a4383003fa5e0aeee4a5ada6cd266d197ab4a189b0b",
+  "README.md": "ae122957da0db84b2c265ad66ac4702e0c1b63bd65584dee5404a239ee883d08",
   "api-reference/introduction.mdx": "230bfe2859b72af4ea16ffed0eaf0b4e9797c74577db14a778d921cc88a38592",
   "api-reference/jobs/get.mdx": "91458dd4664f6336648e85bd7c47ae3d6e286756d3fd62dd5a9298e948908623",
   "api-reference/openapi.json": "244e70c1e9b13fcc2408ca46dc10ed9c30bd1b9403f5f7a902ad8b5b74da0143",
@@ -17,7 +22,7 @@
   "api-reference/visits/replay.mdx": "8bcb3a0b4346b5e83a8f83bb68b14d71cf4e18a50263f286c0e07f297a18bf05",
   "authentication.mdx": "60c25b679fa49ee73ac6ea2316d10ffa116c52bbb2f404bad7bbc57fa177f9c1",
   "concepts/simulation.mdx": "f8432091956b742b8aa73a4956eb95a0c73b4d2177386fa44d8556a2f67675bf",
-  "docs.json": "38c3920cd07aaad09ed76bdaea78defdd1039066792aebbd1fa31e999e75dab6",
+  "docs.json": "cedd410f1624c643411628ca404ed270de5cd41dbb009f37c40a70d30401dcfd",
   "favicon.svg": "a078ca93828a66528d59c2f38b2295cb2f324665e0c5deade91e4f64e1766024",
   "fonts.css": "0a0bdd8f09a78dfde430c1bfb8472292df2c7e05d0319ad7e99ef6e8160113bf",
   "images/home/hero-dark.webp": "16c38963dd28e4f1e7dc7f18b081c810c298acadabc5e75dea44b68f61c0f67b",
@@ -32,13 +37,8 @@
   "mcp/tool-reference.mdx": "61fef250a732749c168d8274f218535ecd28d7bdd18aaf48f1164b5bf8522013",
   "quickstart/mcp.mdx": "de19578fe2e473dbe29649130b79cb4082dfece00e09a79c5e7b0c430438f92b",
   "quickstart/rest.mdx": "5e3f3c8c2f3c17964c5666e16437c736e4d24458e22be0999d88db9b3515293b",
-  "skills/auditing-a-page-and-visit.mdx": "f3692ef963c46500c78a051e4d403014371044fe1071b5ba4a0356350318880b",
-  "skills/comparing-and-ranking-variants.mdx": "d22ac04b71308e19db7403927898f4c5a835659afe9051526aa077d7d0374fe7",
-  "skills/guardrails.mdx": "d6a6e2b2bf0f7e7a04ac1ab4789cc3f77b5917add05df1dd9c8a78ddb218a636",
-  "skills/improving-a-design.mdx": "f401bdd4fc659ec6dccff57ce7ec11516de6d5d41e59da2240b9c78728342246",
-  "skills/index.mdx": "d7807ff49fbb6250cfa6dd671181186c8a2c5e3866b982eaf54eb58f2ad84a22",
-  "skills/prioritising-and-shipping-experiments.mdx": "1327bccfca19a83ecfb23f5df68b40fb41c94457a545bfdbcc7fcaef75e95d6a",
-  "skills/reading-real-visits.mdx": "0aca3f74176bd2fe07539083778826f96e5aebfcea6ff12b952b09e321c12079",
+  "skills/design-loop.mdx": "442ba5415d883414158644a1898a11fab3d2f41c764304f7f52253000ff88a88",
+  "skills/index.mdx": "d1d3d4f42a7310806c6c640efa083cc307ec2a60c742f2e1ccf659c5b7414ed1",
   "style.css": "1be1e9ec98c5523fb49bd20e45c0bf94d3cd9a2af1017e3d8b1923b9fb479304"
  }
 }
