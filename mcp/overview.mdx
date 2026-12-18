@@ -1,13 +1,13 @@
 ---
 title: "MCP tools overview"
 sidebarTitle: "Overview"
-description: "How Heatshot's 18 MCP tools fit together, which 5 load upfront, and how answers chain your agent to the next step."
+description: "AI UX testing, heatmaps & design benchmarking via MCP — how Heatshot's 18 MCP tools fit together, which 5 load upfront, and how answers chain."
 icon: "wrench"
 ---
 
-The Heatshot MCP server gives coding agents 18 tools built for a design loop: measure a page or screen, inspect what
-draws the eye, compare versions, and measure again after editing. Connect your client first in
-[Quickstart (MCP)](/quickstart/mcp).
+The Heatshot MCP server gives AI coding agents 18 tools for AI UX testing, attention heatmaps, competitor benchmarks
+across 614,000+ scored designs, simulated desktop and mobile visits, and A/B variant comparisons. Connect your client
+first in [Quickstart (MCP)](/quickstart/mcp).
 
 ## Five tools load upfront; thirteen load on search
 
@@ -65,6 +65,12 @@ where a repeat matters):
   `analyze_session`, `submit_batch`, `send_feedback`). On ChatGPT clients, metered measurement tools are also advertised
   with `readOnlyHint: false` so confirmation prompts match connector rules.
 - **Destructive (`destructiveHint: false`)**: no Heatshot MCP tool deletes or mutates customer state.
+
+## Registry & directory links
+
+- **Official MCP Registry:** `ai.heatshot/mcp` ([registry.modelcontextprotocol.io](https://registry.modelcontextprotocol.io))
+- **Glama MCP Connector Directory:** [glama.ai/mcp/connectors/ai.heatshot/mcp](https://glama.ai/mcp/connectors/ai.heatshot/mcp)
+- **Open-source MCP server & CLI:** [github.com/heatshotai/heatshot-mcp](https://github.com/heatshotai/heatshot-mcp)
 
 <CardGroup cols={2}>
   <Card title="simulate_visit" icon="route" href="/mcp/simulate-visit">

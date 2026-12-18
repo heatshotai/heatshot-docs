@@ -2,7 +2,7 @@
   "$schema": "https://mintlify.com/docs.json",
   "theme": "maple",
   "name": "Heatshot Docs",
-  "description": "Heatshot predicts where people look on a design and how they move through a page, for coding agents and the people who build with them.",
+  "description": "AI UX testing, attention heatmaps & design benchmarking via MCP and API.",
   "colors": {
     "primary": "#FE4718",
     "light": "#FE4718",
