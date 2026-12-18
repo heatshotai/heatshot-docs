@@ -86,7 +86,7 @@
           {
             "group": "MCP tools",
             "pages": [
-              "mcp/index",
+              "mcp/overview",
               "mcp/simulate-visit",
               "mcp/compare-and-iterate",
               "mcp/analyze-session",
