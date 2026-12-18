@@ -159,8 +159,8 @@ The tools and how they chain are listed under **MCP tools** in the sidebar.
 ## Portable skill & Official MCP Registry
 
 - **Portable `design-loop` workflow skill (`agentskills.io`):** install Heatshot's `design-loop` workflow skill into any skills-compatible agent with `npx skills add heatshotai/heatshot-docs --skill design-loop` (see [Skills](/skills/index)).
-- **Official MCP Registry:** Heatshot is listed under `ai.heatshot/mcp` on the [Official MCP Registry](https://registry.modelcontextprotocol.io), serving the remote Streamable HTTP endpoint (`https://api.heatshot.ai/mcp`). The `@heatshot/mcp` npm stdio package is staged for the public npm release.
+- **Official MCP Registry:** Heatshot is listed under `ai.heatshot/mcp` on the [Official MCP Registry](https://registry.modelcontextprotocol.io), serving the remote Streamable HTTP endpoint (`https://api.heatshot.ai/mcp`) and the `@heatshotai/mcp` npm stdio package (`HEATSHOT_API_KEY="$HEATSHOT_API_KEY" npx @heatshotai/mcp`).
 
 <Note>
-  **Cross-agent CLI (staged for public npm release):** once published to npm, `npx @heatshot/cli init` configures Heatshot MCP across Claude Code, OpenAI Codex, Cursor, Meta Muse Code, xAI Grok Build, and Devin Desktop, and `npx @heatshot/cli login` handles headless device sign-in in SSH, Docker, or CI shells.
+  **Cross-agent CLI:** run `npx @heatshotai/cli init` to configure Heatshot MCP across Claude Code, OpenAI Codex, Cursor, Meta Muse Code, xAI Grok Build, and Devin Desktop in one command, or `npx @heatshotai/cli login` for headless device sign-in in SSH, Docker, or CI shells.
 </Note>
