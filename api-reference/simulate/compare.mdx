@@ -21,13 +21,13 @@ openapi: "/api-reference/openapi.json POST /v1/simulate/compare"
 ## Run it
 
 <Note>
-  Set `HEATSHOT_KEY` to your key first.
+  Set `HEATSHOT_API_KEY` to your key first.
 </Note>
 
 <CodeGroup>
 ```bash curl
 curl -sS -X POST https://api.heatshot.ai/v1/simulate/compare \
-  -H "Authorization: Bearer $HEATSHOT_KEY" \
+  -H "Authorization: Bearer $HEATSHOT_API_KEY" \
   -H "content-type: application/json" \
   -d '{"control": {"simulation_id": "sim_..."}, "variants": [{"simulation_id": "sim_..."}]}'
 ```
@@ -36,7 +36,7 @@ curl -sS -X POST https://api.heatshot.ai/v1/simulate/compare \
 import os, time, requests
 
 API = "https://api.heatshot.ai"
-HEADERS = {"Authorization": f"Bearer {os.environ['HEATSHOT_KEY']}"}
+HEADERS = {"Authorization": f"Bearer {os.environ['HEATSHOT_API_KEY']}"}
 
 r = requests.post(f"{API}/v1/simulate/compare", headers=HEADERS, json={"control": {"simulation_id": "sim_..."}, "variants": [{"simulation_id": "sim_..."}]}, timeout=120)
 r.raise_for_status()

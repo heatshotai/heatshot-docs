@@ -14,7 +14,7 @@ you get the short text an agent reads instead.
     Keep it in an environment variable, never in code you commit:
 
     ```bash
-    export HEATSHOT_KEY="hsk_..."
+    export HEATSHOT_API_KEY="hsk_..."
     ```
   </Step>
   <Step title="Analyze one screen">
@@ -24,7 +24,7 @@ you get the short text an agent reads instead.
     <CodeGroup>
     ```bash curl
     curl -sS https://api.heatshot.ai/v1/analyze \
-      -H "Authorization: Bearer $HEATSHOT_KEY" \
+      -H "Authorization: Bearer $HEATSHOT_API_KEY" \
       -H "content-type: application/json" \
       -d '{"image_url": "https://heatshot.ai/shots/shop-a/base-12564787.jpg", "content_type": "ecommerce", "answer": "text"}'
     ```
@@ -34,7 +34,7 @@ you get the short text an agent reads instead.
 
     r = requests.post(
         "https://api.heatshot.ai/v1/analyze",
-        headers={"Authorization": f"Bearer {os.environ['HEATSHOT_KEY']}"},
+        headers={"Authorization": f"Bearer {os.environ['HEATSHOT_API_KEY']}"},
         json={"image_url": "https://heatshot.ai/shots/shop-a/base-12564787.jpg", "content_type": "ecommerce", "answer": "text"},
         timeout=120,
     )
@@ -45,7 +45,7 @@ you get the short text an agent reads instead.
     ```javascript JavaScript
     const r = await fetch("https://api.heatshot.ai/v1/analyze", {
       method: "POST",
-      headers: { Authorization: `Bearer ${process.env.HEATSHOT_KEY}`, "content-type": "application/json" },
+      headers: { Authorization: `Bearer ${process.env.HEATSHOT_API_KEY}`, "content-type": "application/json" },
       body: JSON.stringify({ image_url: "https://heatshot.ai/shots/shop-a/base-12564787.jpg", content_type: "ecommerce", answer: "text" }),
     });
     if (!r.ok) throw new Error(await r.text());
@@ -62,7 +62,7 @@ you get the short text an agent reads instead.
 
     ```bash
     curl -sS https://api.heatshot.ai/v1/analyze \
-      -H "Authorization: Bearer $HEATSHOT_KEY" \
+      -H "Authorization: Bearer $HEATSHOT_API_KEY" \
       -H "content-type: application/json" \
       -d '{"image_url": "https://heatshot.ai/shots/shop-a/base-12564787.jpg", "content_type": "ecommerce", "answer": "text",
            "priorities": [{"text": "Add to cart", "weight": 2}, {"text": "Field Lamp", "weight": 1}]}'

@@ -21,20 +21,20 @@ openapi: "/api-reference/openapi.json GET /v1/jobs/{job_id}"
 ## Run it
 
 <Note>
-  Set `HEATSHOT_KEY` to your key first.
+  Set `HEATSHOT_API_KEY` to your key first.
 </Note>
 
 <CodeGroup>
 ```bash curl
 curl -sS https://api.heatshot.ai/v1/jobs/$JOB_ID \
-  -H "Authorization: Bearer $HEATSHOT_KEY"
+  -H "Authorization: Bearer $HEATSHOT_API_KEY"
 ```
 
 ```python Python
 import os, time, requests
 
 API = "https://api.heatshot.ai"
-HEADERS = {"Authorization": f"Bearer {os.environ['HEATSHOT_KEY']}"}
+HEADERS = {"Authorization": f"Bearer {os.environ['HEATSHOT_API_KEY']}"}
 
 job_id = "..."  # from an earlier answer
 r = requests.get(f"{API}/v1/jobs/{job_id}", headers=HEADERS, timeout=60)

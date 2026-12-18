@@ -1,42 +1,166 @@
 ---
 title: "Quickstart: MCP server"
 sidebarTitle: "Quickstart (MCP)"
-description: "Connect Claude Code, Cursor or any MCP client to Heatshot in one command."
+description: "Connect Claude Code, OpenAI Codex, Meta Muse Code, xAI Grok Build, Cursor, Devin Desktop, or any MCP client to Heatshot."
 icon: "plug"
 ---
 
-The MCP server gives your agent Heatshot's tools: it measures a design, changes it and measures again, without you
-writing any HTTP code.
+The Heatshot MCP server (`https://api.heatshot.ai/mcp`, Streamable HTTP) gives your coding agent 18 tools to measure
+where human eyes land, simulate full page visits, compare variants, and iterate without writing HTTP glue. Clients that
+support OAuth 2.1 with PKCE sign in through your browser with no API key to copy.
 
 <Steps>
-  <Step title="Add the server">
-    <CodeGroup>
-    ```bash Claude Code
-    claude mcp add --transport http heatshot https://api.heatshot.ai/mcp && claude mcp login heatshot
-    ```
+  <Step title="Choose your client and add Heatshot">
+    <Tabs>
+      <Tab title="Claude Code">
+        Run once in your terminal:
 
-    ```json Other MCP clients
-    {
-      "mcpServers": {
-        "heatshot": { "type": "http", "url": "https://api.heatshot.ai/mcp" }
-      }
-    }
-    ```
-    </CodeGroup>
+        ```bash
+        claude mcp add --transport http --scope user heatshot https://api.heatshot.ai/mcp
+        claude mcp login heatshot
+        ```
+
+        Or inside Claude Code, type `/mcp`, choose **heatshot**, and select **Authenticate**.
+      </Tab>
+
+      <Tab title="OpenAI Codex">
+        Add the server with the Codex CLI and complete OAuth sign-in:
+
+        ```bash
+        codex mcp add heatshot --url https://api.heatshot.ai/mcp
+        codex mcp login heatshot
+        ```
+
+        Or configure `$HOME/.codex/config.toml` directly:
+
+        ```toml
+        [mcp_servers.heatshot]
+        url = "https://api.heatshot.ai/mcp"
+        ```
+      </Tab>
+
+      <Tab title="Meta Muse Code">
+        Add Heatshot to `$HOME/.config/muse/settings.json` (the top-level `"schema_version": 1` key is required):
+
+        ```json
+        {
+          "schema_version": 1,
+          "mcpServers": {
+            "heatshot": {
+              "url": "https://api.heatshot.ai/mcp"
+            }
+          }
+        }
+        ```
+
+        Restart or reload Muse Code and complete browser OAuth sign-in when prompted.
+      </Tab>
+
+      <Tab title="xAI Grok Build / Grok Bot">
+        Add Heatshot to your Grok Build / Grok Bot MCP TOML configuration:
+
+        ```toml
+        [mcp_servers.heatshot]
+        url = "https://api.heatshot.ai/mcp"
+        ```
+
+        - **Egress / static IPs:** `https://api.heatshot.ai/mcp` is publicly reachable over HTTPS (port 443) and does
+          not require IP allowlisting. If your workspace uses static egress IPs behind an outbound firewall, allow
+          outbound HTTPS to `api.heatshot.ai`.
+        - **Answers and visuals:** Heatshot returns text-first numerical readings and inline PNG images rather than
+          `ui://` resource widgets, so Grok Build and Grok Bot read every measurement directly.
+      </Tab>
+
+      <Tab title="Cursor">
+        [Install Heatshot in Cursor (one-click deeplink)](cursor://anysphere.cursor-deeplink/mcp/install?name=heatshot&config=eyJ1cmwiOiJodHRwczovL2FwaS5oZWF0c2hvdC5haS9tY3AifQ%3D%3D)
+
+        Or add this to `$HOME/.cursor/mcp.json` (all projects) or `.cursor/mcp.json` (one project):
+
+        ```json
+        {
+          "mcpServers": {
+            "heatshot": {
+              "url": "https://api.heatshot.ai/mcp"
+            }
+          }
+        }
+        ```
+
+        Open **Customize → MCP** in Cursor, find **heatshot**, and sign in when prompted.
+      </Tab>
+
+      <Tab title="Devin Desktop">
+        Add Heatshot to `.devin/mcp_config.json`:
+
+        ```json
+        {
+          "mcpServers": {
+            "heatshot": {
+              "url": "https://api.heatshot.ai/mcp"
+            }
+          }
+        }
+        ```
+
+        Heatshot exposes 18 tools (5 loaded upfront), staying comfortably under 100-tool Cascade and workspace tool
+        budgets.
+      </Tab>
+
+      <Tab title="Claude / ChatGPT / VS Code">
+        - **Claude (web, desktop, mobile):** Open [Claude Connectors settings](https://claude.ai/settings/connectors),
+          choose **+ Add → Add custom connector**, name it **Heatshot**, paste `https://api.heatshot.ai/mcp`, then
+          choose **Connect** and sign in.
+        - **ChatGPT (web):** Open `chatgpt.com/plugins`, choose **+ → Add custom MCP server**, set Server URL to
+          `https://api.heatshot.ai/mcp` with OAuth, create as a plugin, install, and sign in.
+        - **VS Code:** Add `"heatshot": { "type": "http", "url": "https://api.heatshot.ai/mcp", "tools": ["*"] }` under
+          `mcpServers` in `$HOME/.copilot/mcp-config.json` (or run **MCP: Add Server**), then authenticate.
+        - **Any MCP client:** Configure Streamable HTTP at `https://api.heatshot.ai/mcp` with no credential headers;
+          the client discovers OAuth 2.1 + PKCE automatically.
+      </Tab>
+    </Tabs>
   </Step>
+
   <Step title="Sign in">
-    The browser opens Heatshot's sign-in page. Continue with Google or GitHub and allow your agent to use your account.
-    No key to copy: the client keeps and refreshes the sign-in itself.
+    Your browser opens Heatshot's sign-in page. Continue with Google or GitHub and authorize your client. No key to
+    copy: the client stores and refreshes its OAuth 2.1 access token automatically.
   </Step>
-  <Step title="Ask your agent">
-    For example: *"Analyze https://heatshot.ai and tell me whether the main button is seen in the first three
-    seconds."* The agent calls `analyze_url`, reads the numbers and suggests what to change.
+
+  <Step title="Verify and run your first check">
+    Ask your agent: *"Analyze https://heatshot.ai and tell me whether the main button is seen in the first three
+    seconds."* The agent calls `analyze_url` or `simulate_visit`, reads the measured numbers, and proposes targeted
+    design edits.
+
+    For localhost or behind-login pages, ask your agent to call `open_upload` with `file_type: "zip"` to capture a local
+    page survey and pass `local_survey_upload_id` to `simulate_visit`.
   </Step>
 </Steps>
 
-<Note>
-  A client that cannot sign in through the browser can send an API key instead, as a header:
-  `Authorization: Bearer hsk_...` (see [Authentication](/authentication)).
-</Note>
+## Headless, CI, or API-key fallback
+
+Clients without a browser sign-in flow authenticate with an API key from [heatshot.ai/account](https://heatshot.ai/account)
+stored in `HEATSHOT_API_KEY`:
+
+```bash
+export HEATSHOT_API_KEY="hsk_..."
+claude mcp add --transport http heatshot https://api.heatshot.ai/mcp \
+  --header "Authorization: Bearer $HEATSHOT_API_KEY"
+```
+
+Never paste an API key into chat or commit it to source control. See [Authentication](/authentication) for details and
+`GET /v1/whoami` credential introspection.
+
+## Workflow skill
+
+Pair the MCP tools with the [`design-loop`](/skills) workflow skill (`/docs/skills/design-loop`) to run structured,
+multi-round design critiques and comparisons directly inside your coding agent.
 
 The tools and how they chain are listed under **MCP tools** in the sidebar.
+
+## Portable skill & Official MCP Registry
+
+- **Portable `design-loop` workflow skill (`agentskills.io`):** install Heatshot's `design-loop` workflow skill into any skills-compatible agent with `npx skills add heatshotai/heatshot-docs --skill design-loop` (see [Skills](/skills/index)).
+- **Official MCP Registry:** Heatshot is listed under `ai.heatshot/mcp` on the [Official MCP Registry](https://registry.modelcontextprotocol.io), serving the remote Streamable HTTP endpoint (`https://api.heatshot.ai/mcp`). The `@heatshot/mcp` npm stdio package is staged for the public npm release.
+
+<Note>
+  **Cross-agent CLI (staged for public npm release):** once published to npm, `npx @heatshot/cli init` configures Heatshot MCP across Claude Code, OpenAI Codex, Cursor, Meta Muse Code, xAI Grok Build, and Devin Desktop, and `npx @heatshot/cli login` handles headless device sign-in in SSH, Docker, or CI shells.
+</Note>

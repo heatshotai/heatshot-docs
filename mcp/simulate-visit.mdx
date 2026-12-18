@@ -90,6 +90,8 @@ Every finished answer is structured in a fixed order:
 
 <Warning>
   **Common mistakes:** do not take one tall full-page screenshot of a long page and send it to `analyze_image` — pass
-  the public URL to `simulate_visit` or `analyze_url`. Do not pass `localhost`, private-network addresses, or pages
-  behind a login: screenshot individual screens locally and send them through `open_upload` and `analyze_image`.
+  the public URL to `simulate_visit` or `analyze_url`. For `localhost`, private-network addresses, or pages behind a
+  login, call `open_upload` with `file_type: "zip"`, run the local survey capture command it returns, and pass the
+  resulting `upload_id` to `simulate_visit` as `local_survey_upload_id` (or upload single-screen screenshots with
+  `open_upload` and `analyze_image`).
 </Warning>

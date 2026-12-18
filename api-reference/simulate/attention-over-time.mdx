@@ -24,13 +24,13 @@ openapi: "/api-reference/openapi.json POST /v1/simulate/attention-over-time"
 ## Run it
 
 <Note>
-  Set `HEATSHOT_KEY` to your key first.
+  Set `HEATSHOT_API_KEY` to your key first.
 </Note>
 
 <CodeGroup>
 ```bash curl
 curl -sS -X POST https://api.heatshot.ai/v1/simulate/attention-over-time \
-  -H "Authorization: Bearer $HEATSHOT_KEY" \
+  -H "Authorization: Bearer $HEATSHOT_API_KEY" \
   -H "content-type: application/json" \
   -d '{"image_url": "https://heatshot.ai/shots/shop-a/base-12564787.jpg", "content_type": "ecommerce", "horizons_s": [1, 3, 5]}'
 ```
@@ -39,7 +39,7 @@ curl -sS -X POST https://api.heatshot.ai/v1/simulate/attention-over-time \
 import os, time, requests
 
 API = "https://api.heatshot.ai"
-HEADERS = {"Authorization": f"Bearer {os.environ['HEATSHOT_KEY']}"}
+HEADERS = {"Authorization": f"Bearer {os.environ['HEATSHOT_API_KEY']}"}
 
 r = requests.post(f"{API}/v1/simulate/attention-over-time", headers=HEADERS, json={"image_url": "https://heatshot.ai/shots/shop-a/base-12564787.jpg", "content_type": "ecommerce", "horizons_s": [1, 3, 5]}, timeout=120)
 r.raise_for_status()

@@ -152,6 +152,7 @@
             "group": "Uploads",
             "pages": [
               "POST /v1/uploads/link",
+              "POST /v1/uploads/inline",
               "PUT /v1/upload",
               "GET /v1/local-survey/capture-survey.mjs",
               "GET /v1/upload-page",
@@ -180,6 +181,8 @@
             "group": "Account",
             "pages": [
               "GET /v1/credits",
+              "POST /v1/billing/checkout-link",
+              "GET /v1/billing/checkout-status/{session_id}",
               "GET /v1/usage",
               "POST /v1/feedback"
             ]
@@ -190,7 +193,9 @@
               "GET /v1/health",
               "GET /v1/whoami",
               "GET /.well-known/oauth-protected-resource",
-              "GET /.well-known/oauth-protected-resource/mcp"
+              "GET /.well-known/oauth-protected-resource/mcp",
+              "GET /.well-known/oauth-protected-resource/mcp/v1",
+              "GET /.well-known/oauth-protected-resource/mcp/v2"
             ]
           },
           {

@@ -18,8 +18,9 @@ Authorization: Bearer hsk_...
 - **MCP clients** sign in through the browser instead (see [Quickstart: MCP](/quickstart/mcp)); the client keeps the
   sign-in, so there is no key to copy.
 
-`GET /v1/whoami` tells you whether a credential works, without doing anything else. A missing or wrong key answers
-`401 unauthorized`.
+`GET /v1/whoami` inspects your credential without doing anything else, returning `actor_type`, `kind`, `plan`,
+`scopes`, `entitlements`, `credits`, `rate_limits`, and account/plan URLs (never echoing your token or key). A missing
+or wrong key answers `401 unauthorized` with `setup_url` and `account_url`.
 
 <Warning>
   Keep keys out of code you commit and out of anything you share. If one leaks, delete it on your account page and
@@ -39,7 +40,7 @@ Every call that runs the model uses credits from your account; reading something
 Check your balance at any time:
 
 ```bash
-curl -sS https://api.heatshot.ai/v1/credits -H "Authorization: Bearer $HEATSHOT_KEY"
+curl -sS https://api.heatshot.ai/v1/credits -H "Authorization: Bearer $HEATSHOT_API_KEY"
 ```
 
 It answers your plan, the credits left this period and when the period ends. It is free and changes nothing.

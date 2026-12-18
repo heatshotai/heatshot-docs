@@ -104,16 +104,16 @@
   "/v1/whoami": {
    "get": {
     "operationId": "get_v1_whoami",
-    "summary": "Check your credential",
-    "description": "Use it to check an API key or sign-in token works before the first real call. Not for reading credits (`GET /v1/credits`). Returns ok, the credential's kind and whether it is metered. Next: `POST /v1/analyze` or `POST /v1/analyze-url`.",
+    "summary": "Inspect your credential, plan, scopes and limits",
+    "description": "Use it to verify an API key or OAuth token and inspect actor_type, plan, scopes, entitlements, credits.remaining, rate_limits, and account/plan URLs before calling paid endpoints. Not for detailed per-day usage history (`GET /v1/usage`) or feedback refund counts (`GET /v1/credits`). Returns ok, actor_type, kind, metered, plan, scopes, entitlements, credits, rate_limits, account_url, plans_url (and upgrade_url when applicable); never echoes any secret token or key. Next: `POST /v1/analyze`, `POST /v1/analyze-url`, or `POST /v1/simulate/visit`.",
     "tags": [
      "Service"
     ],
     "x-agent-summary": {
-     "use_when": "to check an API key or sign-in token works before the first real call",
-     "not_for": "reading credits (`GET /v1/credits`)",
-     "returns": "ok, the credential's kind and whether it is metered",
-     "next": "`POST /v1/analyze` or `POST /v1/analyze-url`"
+     "use_when": "to verify an API key or OAuth token and inspect actor_type, plan, scopes, entitlements, credits.remaining, rate_limits, and account/plan URLs before calling paid endpoints",
+     "not_for": "detailed per-day usage history (`GET /v1/usage`) or feedback refund counts (`GET /v1/credits`)",
+     "returns": "ok, actor_type, kind, metered, plan, scopes, entitlements, credits, rate_limits, account_url, plans_url (and upgrade_url when applicable); never echoes any secret token or key",
+     "next": "`POST /v1/analyze`, `POST /v1/analyze-url`, or `POST /v1/simulate/visit`"
     },
     "x-heatshot-entry": "light",
     "responses": {
@@ -129,8 +129,53 @@
           "summary": "An API key",
           "value": {
            "ok": true,
+           "actor_type": "api_key",
            "kind": "api_key",
-           "metered": true
+           "metered": true,
+           "plan": "pro",
+           "scopes": [
+            "api",
+            "mcp"
+           ],
+           "entitlements": {
+            "analyze": true,
+            "analyze_url": true,
+            "compare": true,
+            "rank": true,
+            "batch": true,
+            "batch_max_items": 100,
+            "simulate": true,
+            "uploads": true,
+            "reports": true,
+            "inspiration": true,
+            "mcp_variants": [
+             "v1",
+             "v2"
+            ]
+           },
+           "credits": {
+            "metered": true,
+            "remaining": 2840,
+            "used": 160,
+            "included": 3000,
+            "extra_allowed": 200000,
+            "extra_used": 0,
+            "resets_at": "2026-12-13T15:00:00Z"
+           },
+           "rate_limits": {
+            "window_s": 60,
+            "per_minute": {
+             "analyze": 600,
+             "compare": 200,
+             "batch": 80,
+             "read": 2400,
+             "upload_link": 300,
+             "url": 180
+            }
+           },
+           "account_url": "https://heatshot.ai/account",
+           "plans_url": "https://heatshot.ai/plans",
+           "upgrade_url": "https://heatshot.ai/upgrade?plan=pro"
           }
          }
         }
@@ -222,6 +267,293 @@
        "application/json": {
         "schema": {
          "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "a refused request: bad_json, unknown_field (naming the closest accepted field), a bad value",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "no or a wrong credential (with where to sign in)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "402": {
+      "description": "no credits left on the account",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "not found, or not yours (another owner's id answers 404, never 403)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "too many requests at once; retry after the time given",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "temporarily unavailable (busy, or a store or browser that did not answer); retryable, after the Retry-After header's seconds",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/billing/checkout-link": {
+   "post": {
+    "operationId": "post_v1_billing_checkout_link",
+    "summary": "Create a human-approved Checkout or Billing Portal link",
+    "description": "Use it when a metered account hits `402 credits_exhausted` and needs one verified Stripe Checkout or Billing Portal link to hand to a human. Not for static service keys (403 `metered_account_required`) or reading current credits (`GET /v1/credits`). Returns a short-lived `checkout_url` or `portal_url`, `session_id`, `expires_at`, `poll`, and `next_step` (or an informational `plans_url` when direct checkout is suppressed for the client). Next: for `subscription` / `pack` Checkout sessions (`cs_...`), poll `GET /v1/billing/checkout-status/{session_id}` until `completed` or `expired`; for `portal` sessions (`bps_...`), Stripe emits no checkout-completion webhook (`checkout-status` stays `pending` until `expires_at` while returning live `credits_remaining`), so check `GET /v1/credits` or `GET /v1/whoami` after the human returns.",
+    "tags": [
+     "Account"
+    ],
+    "x-agent-summary": {
+     "use_when": "when a metered account hits `402 credits_exhausted` and needs one verified Stripe Checkout or Billing Portal link to hand to a human",
+     "not_for": "static service keys (403 `metered_account_required`) or reading current credits (`GET /v1/credits`)",
+     "returns": "a short-lived `checkout_url` or `portal_url`, `session_id`, `expires_at`, `poll`, and `next_step` (or an informational `plans_url` when direct checkout is suppressed for the client)",
+     "next": "for `subscription` / `pack` Checkout sessions (`cs_...`), poll `GET /v1/billing/checkout-status/{session_id}` until `completed` or `expired`; for `portal` sessions (`bps_...`), Stripe emits no checkout-completion webhook (`checkout-status` stays `pending` until `expires_at` while returning live `credits_remaining`), so check `GET /v1/credits` or `GET /v1/whoami` after the human returns"
+    },
+    "x-heatshot-entry": "light",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Request_billing_checkout_link"
+       },
+       "examples": {
+        "pack": {
+         "summary": "Prepaid credit pack checkout link",
+         "value": {
+          "kind": "pack",
+          "pack_id": "starter"
+         }
+        },
+        "subscription": {
+         "summary": "Pro subscription checkout link",
+         "value": {
+          "kind": "subscription",
+          "plan": "pro"
+         }
+        },
+        "portal": {
+         "summary": "Customer billing portal link",
+         "value": {
+          "kind": "portal"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "the handoff link, or informational plans link when direct checkout is suppressed",
+      "content": {
+       "application/json": {
+        "schema": {
+         "oneOf": [
+          {
+           "$ref": "#/components/schemas/CheckoutLinkResult"
+          },
+          {
+           "$ref": "#/components/schemas/CheckoutLinkSuppressed"
+          }
+         ]
+        },
+        "examples": {
+         "example": {
+          "summary": "Created checkout handoff link",
+          "value": {
+           "session_id": "cs_test_a1b2c3d4",
+           "kind": "pack",
+           "target": "starter",
+           "checkout_url": "https://checkout.stripe.com/c/pay/cs_test_a1b2c3d4",
+           "expires_at": "2026-12-13T15:00:00Z",
+           "poll": "/v1/billing/checkout-status/cs_test_a1b2c3d4",
+           "next_step": "Hand checkout_url to the human, then poll GET /v1/billing/checkout-status/cs_test_a1b2c3d4 until status is completed or expired."
+          }
+         }
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "`metered_account_required`: requires a signed-in OAuth account or user `hsk_` API key",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "`already_subscribed`, `payment_due`, or `extras_held`",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "a refused request: bad_json, unknown_field (naming the closest accepted field), a bad value",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "no or a wrong credential (with where to sign in)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "402": {
+      "description": "no credits left on the account",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "not found, or not yours (another owner's id answers 404, never 403)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "too many requests at once; retry after the time given",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "temporarily unavailable (busy, or a store or browser that did not answer); retryable, after the Retry-After header's seconds",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/billing/checkout-status/{session_id}": {
+   "get": {
+    "operationId": "get_v1_billing_checkout_status_session_id",
+    "summary": "Poll verified Checkout handoff status",
+    "description": "Use it to check whether a human completed a `subscription` or `pack` Checkout Session (`cs_...`) from `POST /v1/billing/checkout-link` before resuming a paused audit (for `portal` sessions `bps_...`, Stripe does not emit a checkout-completion webhook so `status` stays `pending` until `expires_at` while still returning live `credits_remaining`). Not for creating a link (`POST /v1/billing/checkout-link`) or checking balances without a session (`GET /v1/credits`). Returns webhook-verified `status` (`pending` | `completed` | `expired`), `credits_added`, and live `credits_remaining`. Next: resume the paused API call once `status` is `completed` (or inspect `GET /v1/credits` / `GET /v1/whoami` after a `portal` return).",
+    "tags": [
+     "Account"
+    ],
+    "x-agent-summary": {
+     "use_when": "to check whether a human completed a `subscription` or `pack` Checkout Session (`cs_...`) from `POST /v1/billing/checkout-link` before resuming a paused audit (for `portal` sessions `bps_...`, Stripe does not emit a checkout-completion webhook so `status` stays `pending` until `expires_at` while still returning live `credits_remaining`)",
+     "not_for": "creating a link (`POST /v1/billing/checkout-link`) or checking balances without a session (`GET /v1/credits`)",
+     "returns": "webhook-verified `status` (`pending` | `completed` | `expired`), `credits_added`, and live `credits_remaining`",
+     "next": "resume the paused API call once `status` is `completed` (or inspect `GET /v1/credits` / `GET /v1/whoami` after a `portal` return)"
+    },
+    "x-heatshot-entry": "light",
+    "parameters": [
+     {
+      "name": "session_id",
+      "in": "path",
+      "description": "the handoff `session_id` returned by `POST /v1/billing/checkout-link`",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "the caller-owned handoff status",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CheckoutStatusResult"
+        },
+        "examples": {
+         "example": {
+          "summary": "Completed checkout handoff",
+          "value": {
+           "session_id": "cs_test_a1b2c3d4",
+           "kind": "pack",
+           "target": "starter",
+           "status": "completed",
+           "credits_added": 250,
+           "credits_remaining": 255,
+           "expires_at": "2026-12-13T15:00:00Z",
+           "completed_at": "2026-12-12T15:00:00Z"
+          }
+         }
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "`metered_account_required`: requires a signed-in OAuth account or user `hsk_` API key",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
         }
        }
       }
@@ -454,6 +786,106 @@
      "use_when": "an MCP client discovering where to sign in for /mcp",
      "not_for": "API-key callers",
      "returns": "the protected-resource metadata",
+     "next": "sign in at the authorization server it names"
+    },
+    "x-heatshot-entry": "light",
+    "responses": {
+     "200": {
+      "description": "the metadata",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "sign-in is not on here",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "a refused request: bad_json, unknown_field (naming the closest accepted field), a bad value",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "security": []
+   }
+  },
+  "/.well-known/oauth-protected-resource/mcp/v1": {
+   "get": {
+    "operationId": "get__well_known_oauth_protected_resource_mcp_v1",
+    "summary": "Where agents sign in (the MCP v1 resource)",
+    "description": "Use it an MCP client discovering where to sign in for /mcp/v1. Not for API-key callers. Returns the protected-resource metadata for /mcp/v1. Next: sign in at the authorization server it names.",
+    "tags": [
+     "Service"
+    ],
+    "x-agent-summary": {
+     "use_when": "an MCP client discovering where to sign in for /mcp/v1",
+     "not_for": "API-key callers",
+     "returns": "the protected-resource metadata for /mcp/v1",
+     "next": "sign in at the authorization server it names"
+    },
+    "x-heatshot-entry": "light",
+    "responses": {
+     "200": {
+      "description": "the metadata",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "sign-in is not on here",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "a refused request: bad_json, unknown_field (naming the closest accepted field), a bad value",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    },
+    "security": []
+   }
+  },
+  "/.well-known/oauth-protected-resource/mcp/v2": {
+   "get": {
+    "operationId": "get__well_known_oauth_protected_resource_mcp_v2",
+    "summary": "Where agents sign in (the MCP v2 resource)",
+    "description": "Use it an MCP client discovering where to sign in for /mcp/v2. Not for API-key callers. Returns the protected-resource metadata for /mcp/v2. Next: sign in at the authorization server it names.",
+    "tags": [
+     "Service"
+    ],
+    "x-agent-summary": {
+     "use_when": "an MCP client discovering where to sign in for /mcp/v2",
+     "not_for": "API-key callers",
+     "returns": "the protected-resource metadata for /mcp/v2",
      "next": "sign in at the authorization server it names"
     },
     "x-heatshot-entry": "light",
@@ -5804,6 +6236,124 @@
        "application/json": {
         "schema": {
          "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "a refused request: bad_json, unknown_field (naming the closest accepted field), a bad value",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "no or a wrong credential (with where to sign in)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "402": {
+      "description": "no credits left on the account",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "not found, or not yours (another owner's id answers 404, never 403)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "too many requests at once; retry after the time given",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "temporarily unavailable (busy, or a store or browser that did not answer); retryable, after the Retry-After header's seconds",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/uploads/inline": {
+   "post": {
+    "operationId": "post_v1_uploads_inline",
+    "summary": "Bounded inline image upload fallback",
+    "description": "Use it only inside a network-disabled sandbox where PUT to upload_url is blocked and the screenshot is at most 1.5 MB (PNG, JPEG or WebP). Not for unrestricted environments (use `POST /v1/uploads/link`), files over 1.5 MB, PDFs, recorded visits, or local survey zip bundles. Returns the upload_id, byte size, file_type, image dimensions, expiry and next_tool_call. Next: `POST /v1/analyze` with the returned upload_id.",
+    "tags": [
+     "Uploads"
+    ],
+    "x-agent-summary": {
+     "use_when": "only inside a network-disabled sandbox where PUT to upload_url is blocked and the screenshot is at most 1.5 MB (PNG, JPEG or WebP)",
+     "not_for": "unrestricted environments (use `POST /v1/uploads/link`), files over 1.5 MB, PDFs, recorded visits, or local survey zip bundles",
+     "returns": "the upload_id, byte size, file_type, image dimensions, expiry and next_tool_call",
+     "next": "`POST /v1/analyze` with the returned upload_id"
+    },
+    "x-heatshot-entry": "light",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Request_uploads_inline"
+       },
+       "examples": {
+        "minimal": {
+         "summary": "A small PNG screenshot from a network-disabled sandbox",
+         "value": {
+          "inline_image_b64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC",
+          "file_type": "png"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "the stored inline upload",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InlineUpload"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "`too_large`: decoded image over 1.5 MB or excessive pixel dimensions",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Error"
         }
        }
       }
@@ -11374,9 +11924,18 @@
    },
    "WhoAmI": {
     "type": "object",
+    "description": "credential introspection: actor type, plan, scopes, entitlements, credit balance, rate limits, and account/plan URLs; never echoes any secret token or API key",
     "properties": {
      "ok": {
       "type": "boolean"
+     },
+     "actor_type": {
+      "type": "string",
+      "enum": [
+       "service_key",
+       "oauth_agent",
+       "api_key"
+      ]
      },
      "kind": {
       "type": "string",
@@ -11388,12 +11947,156 @@
      },
      "metered": {
       "type": "boolean"
+     },
+     "plan": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "scopes": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "entitlements": {
+      "type": "object",
+      "properties": {
+       "analyze": {
+        "type": "boolean"
+       },
+       "analyze_url": {
+        "type": "boolean"
+       },
+       "compare": {
+        "type": "boolean"
+       },
+       "rank": {
+        "type": "boolean"
+       },
+       "batch": {
+        "type": "boolean"
+       },
+       "batch_max_items": {
+        "type": "integer"
+       },
+       "simulate": {
+        "type": "boolean"
+       },
+       "uploads": {
+        "type": "boolean"
+       },
+       "reports": {
+        "type": "boolean"
+       },
+       "inspiration": {
+        "type": "boolean"
+       },
+       "mcp_variants": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       }
+      },
+      "required": [
+       "analyze",
+       "analyze_url",
+       "compare",
+       "rank",
+       "batch",
+       "batch_max_items",
+       "simulate",
+       "uploads",
+       "reports",
+       "inspiration",
+       "mcp_variants"
+      ]
+     },
+     "credits": {
+      "type": "object",
+      "properties": {
+       "metered": {
+        "type": "boolean"
+       },
+       "remaining": {
+        "type": [
+         "integer",
+         "null"
+        ]
+       },
+       "used": {
+        "type": "integer"
+       },
+       "included": {
+        "type": "integer"
+       },
+       "extra_allowed": {
+        "type": "integer"
+       },
+       "extra_used": {
+        "type": "integer"
+       },
+       "resets_at": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "trial": {
+        "type": "boolean"
+       },
+       "unavailable": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "metered",
+       "remaining",
+       "resets_at"
+      ]
+     },
+     "rate_limits": {
+      "type": "object",
+      "properties": {
+       "window_s": {
+        "type": "integer"
+       },
+       "per_minute": {
+        "type": "object",
+        "additionalProperties": {
+         "type": "integer"
+        }
+       }
+      },
+      "required": [
+       "window_s",
+       "per_minute"
+      ]
+     },
+     "account_url": {
+      "type": "string"
+     },
+     "plans_url": {
+      "type": "string"
+     },
+     "upgrade_url": {
+      "type": "string"
      }
     },
     "required": [
      "ok",
+     "actor_type",
      "kind",
-     "metered"
+     "metered",
+     "plan",
+     "scopes",
+     "entitlements",
+     "credits",
+     "rate_limits",
+     "account_url",
+     "plans_url"
     ]
    },
    "ReportLink": {
@@ -11486,6 +12189,61 @@
      "expires_in_s"
     ]
    },
+   "InlineUpload": {
+    "type": "object",
+    "properties": {
+     "upload_id": {
+      "type": "string"
+     },
+     "bytes": {
+      "type": "integer"
+     },
+     "file_type": {
+      "type": "string",
+      "enum": [
+       "image/png",
+       "image/jpeg",
+       "image/webp"
+      ]
+     },
+     "width": {
+      "type": "integer"
+     },
+     "height": {
+      "type": "integer"
+     },
+     "expires": {
+      "type": "string"
+     },
+     "expires_in_s": {
+      "type": "integer"
+     },
+     "next_tool_call": {
+      "type": "object"
+     },
+     "notes": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "next": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "upload_id",
+     "bytes",
+     "file_type",
+     "width",
+     "height",
+     "expires",
+     "expires_in_s",
+     "next_tool_call",
+     "notes",
+     "next"
+    ]
+   },
    "BatchJobAccepted": {
     "type": "object",
     "properties": {
@@ -11535,6 +12293,137 @@
      "job_id",
      "status",
      "items"
+    ]
+   },
+   "CheckoutLinkResult": {
+    "type": "object",
+    "description": "a caller-scoped short-lived Stripe Checkout or Billing Portal handoff link",
+    "properties": {
+     "session_id": {
+      "type": "string"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "subscription",
+       "pack",
+       "portal"
+      ]
+     },
+     "target": {
+      "type": "string"
+     },
+     "checkout_url": {
+      "type": "string"
+     },
+     "portal_url": {
+      "type": "string"
+     },
+     "expires_at": {
+      "type": "string"
+     },
+     "poll": {
+      "type": "string"
+     },
+     "next_step": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "session_id",
+     "kind",
+     "target",
+     "expires_at",
+     "poll",
+     "next_step"
+    ],
+    "not": {
+     "required": [
+      "suppressed"
+     ]
+    }
+   },
+   "CheckoutLinkSuppressed": {
+    "type": "object",
+    "description": "informational plans pointer returned when direct checkout links are suppressed for the client",
+    "properties": {
+     "suppressed": {
+      "const": true
+     },
+     "policy": {
+      "type": "string"
+     },
+     "plans_url": {
+      "type": "string"
+     },
+     "account_url": {
+      "type": "string"
+     },
+     "message": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "suppressed",
+     "policy",
+     "plans_url",
+     "account_url",
+     "message"
+    ]
+   },
+   "CheckoutStatusResult": {
+    "type": "object",
+    "description": "webhook-verified completion state of a caller-owned checkout handoff session",
+    "properties": {
+     "session_id": {
+      "type": "string"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "subscription",
+       "pack",
+       "portal"
+      ]
+     },
+     "target": {
+      "type": "string"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "pending",
+       "completed",
+       "expired"
+      ]
+     },
+     "credits_added": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "credits_remaining": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "expires_at": {
+      "type": "string"
+     },
+     "completed_at": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    },
+    "required": [
+     "session_id",
+     "kind",
+     "target",
+     "status",
+     "credits_added",
+     "credits_remaining",
+     "expires_at",
+     "completed_at"
     ]
    },
    "Number": {
@@ -13630,6 +14519,60 @@
      }
     ]
    },
+   "Request_billing_checkout_link": {
+    "type": "object",
+    "properties": {
+     "kind": {
+      "description": "subscription | pack | portal: whether to open a plan Checkout, a prepaid credit pack Checkout, or the Billing Portal",
+      "type": "string",
+      "enum": [
+       "subscription",
+       "pack",
+       "portal"
+      ]
+     },
+     "plan": {
+      "description": "pro | scale: required when `kind` is `subscription`",
+      "type": "string",
+      "enum": [
+       "pro",
+       "scale"
+      ],
+      "x-when-absent": "optional: left out, it is not used"
+     },
+     "pack_id": {
+      "description": "starter | builder: required when `kind` is `pack`",
+      "type": "string",
+      "enum": [
+       "starter",
+       "builder"
+      ],
+      "x-when-absent": "optional: left out, it is not used"
+     },
+     "success_url": {
+      "description": "optional same-origin HTTPS return address after Checkout succeeds (defaults to the account page)",
+      "type": "string",
+      "maxLength": 512,
+      "x-when-absent": "optional: left out, it is not used"
+     },
+     "cancel_url": {
+      "description": "optional same-origin HTTPS return address if Checkout is cancelled (defaults to the account page)",
+      "type": "string",
+      "maxLength": 512,
+      "x-when-absent": "optional: left out, it is not used"
+     },
+     "return_url": {
+      "description": "optional same-origin HTTPS return address from the Billing Portal (only when `kind` is `portal`)",
+      "type": "string",
+      "maxLength": 512,
+      "x-when-absent": "optional: left out, it is not used"
+     }
+    },
+    "additionalProperties": false,
+    "required": [
+     "kind"
+    ]
+   },
    "Request_analyze": {
     "type": "object",
     "properties": {
@@ -14579,6 +15522,30 @@
        }
       ]
      }
+    ]
+   },
+   "Request_uploads_inline": {
+    "type": "object",
+    "properties": {
+     "inline_image_b64": {
+      "description": "a PNG, JPEG or WebP image encoded as base64 (with an optional image data URI prefix), at most 1.5 MB decoded — fallback only for network-disabled sandboxes where PUT to upload_url is blocked",
+      "type": "string",
+      "contentEncoding": "base64"
+     },
+     "file_type": {
+      "description": "optional declared image type (png, jpeg or webp, or image/png, image/jpeg, image/webp); must match the decoded image bytes",
+      "type": "string",
+      "x-when-absent": "inferred from the decoded image bytes"
+     },
+     "file_name": {
+      "description": "optional file name; if it carries an extension it must be png, jpg, jpeg or webp and match the image bytes",
+      "type": "string",
+      "x-when-absent": "optional: not required"
+     }
+    },
+    "additionalProperties": false,
+    "required": [
+     "inline_image_b64"
     ]
    },
    "Request_uploads_import": {

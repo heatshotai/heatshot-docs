@@ -27,25 +27,25 @@ is `done`; the result is also kept for 24 hours at
 ## Run it
 
 <Note>
-  Set `HEATSHOT_KEY` to your key first.
+  Set `HEATSHOT_API_KEY` to your key first.
 </Note>
 
 <CodeGroup>
 ```bash curl
 curl -sS -X POST https://api.heatshot.ai/v1/visits/replay \
-  -H "Authorization: Bearer $HEATSHOT_KEY" \
+  -H "Authorization: Bearer $HEATSHOT_API_KEY" \
   -H "content-type: application/json" \
   -d '{"upload_id": "upl_...", "url": "https://heatshot.ai", "viewport": "desktop"}'
 
 # then poll the job until its status is done (its id is in the answer above)
-curl -sS https://api.heatshot.ai/v1/jobs/$JOB_ID -H "Authorization: Bearer $HEATSHOT_KEY"
+curl -sS https://api.heatshot.ai/v1/jobs/$JOB_ID -H "Authorization: Bearer $HEATSHOT_API_KEY"
 ```
 
 ```python Python
 import os, time, requests
 
 API = "https://api.heatshot.ai"
-HEADERS = {"Authorization": f"Bearer {os.environ['HEATSHOT_KEY']}"}
+HEADERS = {"Authorization": f"Bearer {os.environ['HEATSHOT_API_KEY']}"}
 
 r = requests.post(f"{API}/v1/visits/replay", headers=HEADERS, json={"upload_id": "upl_...", "url": "https://heatshot.ai", "viewport": "desktop"}, timeout=120)
 r.raise_for_status()

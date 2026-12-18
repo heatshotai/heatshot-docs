@@ -18,14 +18,14 @@ the other thirteen are found by tool search when needed.
 | --- | --- | --- |
 | A live public page you want to check end to end (scrolling, reading, gaze over time, optional goal) | [`simulate_visit`](/mcp/simulate-visit) | Upfront |
 | A live public page you want screen-by-screen findings, contrast, and first-glance maps on | `analyze_url` | Upfront |
-| A local screenshot, mockup, or PDF on your machine | `open_upload` then `analyze_image` | Upfront |
+| A local screenshot, mockup, PDF, or local page survey (`file_type: "zip"`) on your machine | `open_upload` then `analyze_image` or `simulate_visit` (`local_survey_upload_id`) | Upfront |
 | A public image or PDF address | `analyze_image` | Upfront |
 | Two or more versions to judge on a goal (`focus`, `target`, `text_load`, `hierarchy`, or `visit`) | [`compare_variants`](/mcp/compare-and-iterate) | Upfront |
 | A real visitor recording (video, rrweb JSON, or PostHog session) | [`analyze_session`](/mcp/analyze-session) | Search |
 | 2 to 11 creative variants to rank by likely preference | `rank_preference` | Search |
 | A finished `analysis_id` or `simulation_id` to inspect in full | `get_analysis`, `get_findings`, `list_elements`, `rescore_areas`, `get_report` | Search |
 | A design issue you want public examples for | `get_inspiration` | Search |
-| Up to 50 images to process together, or a running job to check | `submit_batch`, `get_job` | Search |
+| Up to 100 images or pages to process together, or a running job to check | `submit_batch`, `get_job` | Search |
 
 See the complete parameter and annotation table in [Tool reference](/mcp/tool-reference).
 
