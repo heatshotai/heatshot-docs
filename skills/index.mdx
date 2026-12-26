@@ -1,12 +1,12 @@
 ---
 title: "Agent skills"
-description: "The Heatshot design-loop skill: principle-driven UI and UX iteration paired with first-screen attention and whole-visit simulation on desktop and mobile."
+description: "The Heatshot agent skills: design-loop for principle-driven UI and UX iteration with first-screen attention and whole-visit simulation, and ad-audit for pre-testing static ad creatives."
 sidebarTitle: "Overview"
 ---
 
-Heatshot ships one focused, self-contained agent skill — **`design-loop`** — combining Jony Ive's 46 design principles with Heatshot's two-scale measurement (first screen over time and whole simulated visit, on desktop and mobile, for both live public URLs and localhost or behind-login builds).
+Heatshot ships two focused, self-contained agent skills. **`design-loop`** combines Jony Ive's 46 design principles with Heatshot's two-scale measurement (first screen over time and whole simulated visit, on desktop and mobile, for both live public URLs and localhost or behind-login builds). **`ad-audit`** pre-tests static ad creatives: what is seen first, whether the product, message and call to action are seen in the first seconds, and which version holds attention on what matters.
 
-## Install
+## Install `design-loop`
 
 <Tabs>
   <Tab title="Universal">
@@ -67,7 +67,10 @@ curl -fsSL https://raw.githubusercontent.com/heatshotai/heatshot-docs/main/.agen
   </Tab>
 </Tabs>
 
-<CardGroup cols={1}>
+<CardGroup cols={2}>
+  <Card title="Ad audit" href="/skills/ad-audit">
+    Pre-tests static ad creatives (social feed ads, stories, display banners, posters) with Heatshot before they run: where people look first, whether the product, headline, offer, logo and call to action are seen in the first one and three seconds, how much text the ad asks people to read, and which of two or more versions puts attention on what matters (analyze_image with content_type "ad", then compare_variants). Use when checking, auditing, comparing or improving a static ad, a banner or an ad creative. It reports attention and clarity, never clicks, conversions or sales.
+  </Card>
   <Card title="Design loop" href="/skills/design-loop">
     Designs, redesigns or rethinks any UI or UX screen or page (landing page, pricing, onboarding, app or phone screen, multi-screen flow) by applying Jony Ive's 46 design principles in a loop and reading every round with Heatshot at two scales, desktop and mobile: the first screen over time (analyze_image or analyze_url with over_time) and the whole simulated visit (simulate_visit: scroll depth, reading and scanning, when key elements are first seen, whether visitors find what they came for, where they leave), on live public URLs and on localhost or behind-login builds (open_upload zip bundle -> local_survey_upload_id), with versions compared via compare_variants (goals visit and hierarchy). Use when improving, redesigning, rethinking or auditing a screen or page with Heatshot.
   </Card>

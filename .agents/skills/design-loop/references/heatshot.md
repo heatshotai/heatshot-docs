@@ -9,7 +9,7 @@ Heatshot reads a design at two scales, and they answer different questions.
 
 | Reading | Tools | What it answers |
 |---|---|---|
-| **One screen** | `analyze_image`, `analyze_url` (with `over_time`) | where the eye lands first on this screen, second, third; what is seen within 1 s and 3 s; when each element is first looked at and how long it holds the eyes; contrast, text load, clarity, findings |
+| **One screen** | `analyze_image`, `analyze_url` (with `over_time`) | where the eye lands first on this screen, second, third; what is seen within 1 s and 3 s; when each element is first looked at and how long it holds the eyes; contrast, text load, clarity, empirical Design Creativity (`0.0-10.0`), findings |
 | **The whole visit** | `simulate_visit` | what a panel of simulated visitors does on the whole page: how far they scroll, what they read and what they only scan, when each key element is first seen, whether they find what they came for and when they give up, where they leave; on desktop and on a phone |
 
 One screen is what a viewer sees at once. A long page is never read as one tall picture: the screen reading takes the
@@ -25,6 +25,7 @@ page screen by screen, the visit reading takes the page as a visit.
 | Verdict per named element | needs work / typical / strong, against elements of the same class and size on selected best designs in the category |
 | Focus 0-100 | how concentrated attention is: scattered below 25, focused from 75 |
 | Clarity, cognitive load | how easy the screen is to take in at a glance |
+| Design creativity (`0.0-10.0`) | calibrated originality and visual craft (`score`, `visual_score`, `band`, `srd`, `archetype_target_band`, `percentile_in_category`, `compared_with` `"selected designs in category"`, `mode` `"visual"` or `"visual+live"`, `live_bonus`, four sub-dimensions `layout_originality`, `visual_craft_richness`, `typographic_expression`, `interactive_depth`, and diagnostic cues) |
 | Text | words on the screen, words read at first glance and their reading time, lines below their contrast target |
 | Findings | checks that did not pass, each with "needs X (now Y)" |
 | Heat map | the same prediction as a picture over the design |
@@ -52,6 +53,7 @@ mobile 390x844, both by default):
 | Key elements | for each element named in `priorities`: the share who see it, when it is first seen, the share who read it |
 | Goal | with `goal`: the share who find it before leaving, time to find, the share who leave without finding it (give-up), and when and how deep they give up |
 | Where people leave | the screens where visits end |
+| First-screen creativity | per-viewport Design Creativity (`0.0-10.0` with `srd`, band, and target band) on desktop and mobile |
 | Visit strip | one picture per viewport: the page as a strip of its screens with the simulated visit drawn over it; read it yourself beside the numbers |
 
 Every headline number carries its smallest real difference (`srd`, shown as ±): two versions whose numbers differ by
@@ -138,8 +140,8 @@ itself. For an image or PDF attached directly in chat, use `import_file`.
 | `analyze_url` | reads a live public page as screens | desktop 1440x900 and mobile 390x844, 1 to 4 screens down the page (`max_screens`); takes `priorities`, `over_time` |
 | `open_upload` | opens a one-time link for a local file | `file_type` png, jpeg, webp, pdf, or zip for a visit bundle; returns `upload_id`, an `upload_url` and a one-line shell `command`; nothing is sent until the file is PUT to the link; one link takes one file, within 15 minutes; the id works for 24 hours |
 | `import_file` | takes an image or PDF attached in chat | returns an `upload_id` for `analyze_image` |
-| `compare_variants` | judges versions against each other | goals: `visit` (whole visits), `hierarchy` (the named elements), `focus`, `target`, `text_load`; one control and up to 10 variants |
-| `get_inspiration` | real designs of the same kind of screen, as pictures | by `kind` and `query`, or by `analysis_id` and `finding`; `task_intent` brings the examples closer; `detail: true` adds where people look first on each and, with weighted `priorities`, your areas' counterparts on it by role; `renders: "overlay"` adds each example's heat map; picture links last an hour |
+| `compare_variants` | judges versions against each other | goals: `balanced` (joint attention, clarity, and creativity Pareto check), `visit` (whole visits), `hierarchy` (the named elements), `creativity` (design originality beyond `srd`), `focus`, `target`, `text_load`; one control and up to 10 variants |
+| `get_inspiration` | real designs of the same kind of screen, as pictures | by `kind` and `query`, or by `analysis_id` and `finding` (including `LOW_DESIGN_CREATIVITY` and `CREATIVITY_FOCUS_TRADEOFF`); `ranking: "pareto"` (Attention x Creativity leaders, alias `balanced`) or `"creativity"` with `min_creativity` (`0.0-10.0`, set to `creativity_target_band[0]`; fallback rows carry `below_min_creativity: true`); `task_intent` brings the examples closer; `detail: true` adds where people look first on each and, with weighted `priorities`, your areas' counterparts on it by role; `renders: "overlay"` adds each example's heat map; picture links last an hour |
 | `analyze_session` | reads one real recorded visit | uploaded recording (`upload_id`) or PostHog Cloud session (`connector`); answered in `simulate_visit`'s shape to compare beside simulated visits |
 | `rescore_areas` | measures any box marked on a stored analysis | small, instant answer; with `cls` it compares the area with typical elements of that class; `viewport` and `screen` for a page analysis |
 | `get_findings` | every finding of a stored analysis, with its evidence | each finding carries its `get_inspiration` request |
@@ -172,8 +174,14 @@ the same priorities, the same goal and `found_when`, the same preset or dials, t
 A difference in settings shows up as a difference in the visits.
 
 **`compare_variants` with `goal: "hierarchy"`** compares one screen of each version on the named elements (`priorities`,
-one list for every version, found on each version's own screen). Items by `analysis_id` (no new run), `upload_id` or
-`image_url`. The other one-screen goals: `focus`, `target` (every item names its target), `text_load`.
+one list for every version, found on each version's own screen). **`compare_variants` with `goal: "balanced"`** checks
+attention/clarity and Design Creativity jointly — declaring `"pareto_better"` only when both axes hold or improve, and
+flagging `"blandness_regression"` (Focus gained while creativity dropped beyond `srd` or below `archetype_target_band[0]`)
+or `"clutter_regression"` (creativity rose while Clarity or primary-action 3s visibility collapsed).
+**`compare_variants` with `goal: "creativity"`** compares Design Creativity beyond its `srd` while flagging Focus,
+Clarity, or primary-action regressions. Every comparison reports control vs. variant creativity, delta, and `resolved`
+status regardless of goal. Items by `analysis_id` (no new run), `upload_id` or `image_url`. The other one-screen goals:
+`focus`, `target` (every item names its target), `text_load`.
 
 The two comparisons answer different questions: the first screen, and the visit. A version can win the first screen
 and lose the visit (its key element is seen at once but nobody reads on), or the reverse.
@@ -230,7 +238,13 @@ verdict; a visit gives the share who see it and when, and, for text, the share w
   below their contrast target are listed one by one.
 - **Examples are often marked "closest available: it does not clear the goal".** When none clears it, the whole
   kind of screen is weak on that point.
-- **Focus rewards concentration.** A screen with one object on it scores high.
+- **Focus rewards concentration.** A screen with one object on it scores high. Read Focus alongside `creativity.score`
+  and `archetype_target_band` so a plain single-button screen never masquerades as a strong landing hero.
+- **Creativity findings separate blandness from focal clutter.** `LOW_DESIGN_CREATIVITY` fires when `creativity.score`
+  sits below `archetype_target_band[0]` (and escalates when a rich archetype has high Focus alongside an ultra-bland
+  screen); `CREATIVITY_FOCUS_TRADEOFF` fires when a high-creativity screen (`>= 7.5`) needs tighter focal hierarchy
+  around the primary action without removing its creative visual craft. On live URLs (`mode: "visual+live"`), `live_bonus`
+  is bounded and gated on pixel-verified visual richness so blank or hidden canvases add zero score.
 - **A visit follows the page as built.** What is below the first screen is reached only by those who scroll there;
   an element reached by few is seen by few, however strong it is on its own screen.
 - **Reading and scanning are different visits.** A page can hold the eye on its first screen and still be scanned

@@ -1,28 +1,29 @@
 ---
 title: "MCP tool reference"
 sidebarTitle: "Tool reference"
-description: "Complete reference of all 18 Heatshot MCP tools, their key parameters, annotations, and follow-up calls."
+description: "Complete reference of all 20 Heatshot MCP tools, their key parameters, annotations, and follow-up calls."
 icon: "list"
 ---
 
-All 18 tools served by `https://api.heatshot.ai/mcp`, grouped by role. Descriptions and schemas are exported directly
+All 20 tools served by `https://api.heatshot.ai/mcp`, grouped by role. Descriptions and schemas are exported directly
 from the API so the server listing and this reference stay aligned.
 
 ## Upfront tools (always loaded)
 
 | Tool | Purpose | Key inputs | Annotations | Typical next calls |
 | --- | --- | --- | --- | --- |
-| [`simulate_visit`](/mcp/simulate-visit) | Play a full simulated visit across scrolling, reading, gaze over time, and an optional task goal (public URL, `survey_id`, or `local_survey_upload_id`). | `url`, `survey_id`, or `local_survey_upload_id`, `viewports`, `priorities`, `goal`, `found_when`, `goal_form`, `preset` / `dials`, `panel`, `max_seconds`, `page_type`, `overlays`, `renders`, `detail`, `fresh` | `readOnly: false`, `idempotent: false`, `openWorld: true` | `get_job` (fresh survey), `compare_variants`, `analyze_url`, `get_inspiration`, `simulate_visit` (`survey_id`), `get_analysis` |
-| `analyze_image` | Attention analysis of one design screenshot, mockup, or PDF, with optional `over_time`. | `upload_id` or `image_url`, `content_type`, `viewport`, `target_text`, `target_class`, `priorities`, `renders`, `performance`, `over_time` | `readOnly: true`, `idempotent: false`, `openWorld: true` | `compare_variants`, `get_inspiration`, `list_elements`, `rescore_areas`, `get_findings`, `get_analysis` |
-| `analyze_url` | Attention analysis of a live public web page, screen by screen, with optional `over_time`. | `url` (required), `viewports`, `max_screens`, `target_text`, `target_class`, `priorities`, `renders`, `fresh`, `over_time` | `readOnly: true`, `idempotent: false`, `openWorld: true` | `simulate_visit`, `compare_variants`, `get_inspiration`, `get_findings`, `get_analysis` |
-| `open_upload` | Open a single-use upload link for a local screenshot, PDF, session recording, or local page survey (`file_type: "zip"`) without putting file bytes in agent context. | `file_path`, `file_type`, `size_bytes`, `file_name` | `readOnly: true`, `idempotent: false`, `openWorld: false` | `analyze_image`, `simulate_visit` (`local_survey_upload_id`), or `analyze_session` |
-| [`compare_variants`](/mcp/compare-and-iterate) | Compare a control against 1 to 10 single-screen variants (`focus`, `target`, `text_load`, `hierarchy`) or 1 to 5 whole-page visits (`goal: "visit"`). | `control`, `variants` (both required), `goal`, `content_type`, `priorities`, `viewports`, `preset`, `max_seconds`, `found_when` | `readOnly: true`, `idempotent: false`, `openWorld: true` | `get_job` (queued visit compare), `compare_variants`, `simulate_visit`, `analyze_image`, `get_inspiration`, `get_analysis` |
+| [`simulate_visit`](/mcp/simulate-visit) | Full simulated desktop and mobile visit covering scrolling, reading, gaze over time, task goals, and first-screen 0-10 design creativity. | `url`, `survey_id`, or `local_survey_upload_id`, `viewports`, `priorities`, `goal`, `found_when`, `goal_form`, `preset` / `dials`, `panel`, `max_seconds`, `page_type`, `overlays`, `renders`, `detail`, `fresh` | `readOnly: false`, `idempotent: false`, `openWorld: true` | `get_job` (fresh survey), `compare_variants`, `analyze_url`, `get_inspiration`, `simulate_visit` (`survey_id`), `get_analysis` |
+| `analyze_image` | Attention heatmaps, clarity, contrast, and 0-10 design creativity on one screenshot, ad, or mockup, with optional over_time. | `upload_id` or `image_url`, `content_type`, `viewport`, `target_text`, `target_class`, `priorities`, `renders`, `performance`, `over_time` | `readOnly: true`, `idempotent: false`, `openWorld: true` | `compare_variants`, `get_inspiration`, `list_elements`, `rescore_areas`, `get_findings`, `get_analysis` |
+| `analyze_url` | Screen-by-screen attention, clarity, contrast, and visual+live 0-10 design creativity on a live public page, with optional over_time. | `url` (required), `viewports`, `max_screens`, `target_text`, `target_class`, `priorities`, `renders`, `fresh`, `over_time` | `readOnly: true`, `idempotent: false`, `openWorld: true` | `simulate_visit`, `compare_variants`, `get_inspiration`, `get_findings`, `get_analysis` |
+| `open_upload` | Open a single-use upload link for a local screenshot, PDF, video, session recording, or local page survey (`file_type: "zip"`) without putting file bytes in agent context. | `file_path`, `file_type`, `size_bytes`, `file_name` | `readOnly: true`, `idempotent: false`, `openWorld: false` | `analyze_image`, `simulate_visit` (`local_survey_upload_id`), `analyze_video`, or `analyze_session` |
+| [`compare_variants`](/mcp/compare-and-iterate) | Compare a control against up to 10 screen variants (focus, target, text_load, hierarchy, creativity, balanced) or up to 5 whole-page visits. | `control`, `variants` (both required), `goal`, `content_type`, `priorities`, `viewports`, `preset`, `max_seconds`, `found_when` | `readOnly: true`, `idempotent: false`, `openWorld: true` | `get_job` (queued visit compare), `compare_variants`, `simulate_visit`, `analyze_image`, `get_inspiration`, `get_analysis` |
 
-## Real visits & preference ranking (loaded on search)
+## Real visits, video & preference ranking (loaded on search)
 
 | Tool | Purpose | Key inputs | Annotations | Typical next calls |
 | --- | --- | --- | --- | --- |
 | [`analyze_session`](/mcp/analyze-session) | Read a real recorded visit (uploaded `.mp4`/`.webm`/rrweb JSON or PostHog Cloud session) in `simulate_visit`'s answer shape. | `upload_id` or `connector`, `url`, `viewport`, `setting`, `reading`, `priorities`, `renders` | `readOnly: false`, `idempotent: false`, `openWorld: true` | `get_job`, `simulate_visit`, `get_analysis`, `send_feedback` |
+| [`analyze_video`](/mcp/analyze-video) | Attention over time on a video (up to 10 minutes), its sound and timestamped transcript, and how its first seconds compare with selected best videos in its category; a job read with `get_job`. | `video_url` or `upload_id`, `content_type`, `areas`, `renders`, `category` | `readOnly: false`, `idempotent: false`, `openWorld: true` | `get_job` |
 | `rank_preference` | Rank 2 to 11 single-screen versions of one design (ads, banners, hero screens) by likely viewer preference. | `variants` (required), `content_type` | `readOnly: true`, `idempotent: false`, `openWorld: true` | `compare_variants`, `analyze_image`, `get_analysis` |
 
 ## Drill-down & design-loop follow-up (loaded on search)
@@ -30,18 +31,18 @@ from the API so the server listing and this reference stay aligned.
 | Tool | Purpose | Key inputs | Annotations | Typical next calls |
 | --- | --- | --- | --- | --- |
 | `get_analysis` | Fetch the full stored JSON for an `analysis_id` (`an_...`, `cmp_...`) or a stored simulation (`sim_...`, routed to `GET /v1/simulations/{id}` with optional `viewport` and `max_elements` up to `2000`). | `analysis_id` (required), `viewport`, `screen`, `grids`, `max_elements` | `readOnly: true`, `openWorld: false` | `get_findings`, `list_elements`, `get_report`, `rescore_areas` |
-| `get_findings` | Fetch structured findings and concrete next-step example queries for a stored analysis. | `analysis_id` (required) | `readOnly: true`, `openWorld: false` | `get_inspiration`, `get_analysis`, `rescore_areas` |
+| `get_findings` | Fetch structured attention, contrast, and design creativity findings (LOW_DESIGN_CREATIVITY, CREATIVITY_FOCUS_TRADEOFF) with concrete next steps. | `analysis_id` (required) | `readOnly: true`, `openWorld: false` | `get_inspiration`, `get_analysis`, `rescore_areas` |
 | `list_elements` | List detected elements and their IDs (`e1`, `e2`, ...) for a stored analysis or an image so you can reference exact IDs in `priorities` or `rescore_areas`. | `analysis_id`, `upload_id`, or `image_url`, `viewport`, `screen` | `readOnly: true`, `openWorld: true` | `rescore_areas`, `analyze_image`, `analyze_url` |
 | `rescore_areas` | Re-score custom bounding-box regions on an existing analysis without re-running the attention model. | `analysis_id`, `areas` (both required), `viewport`, `screen` | `readOnly: true`, `openWorld: false` | `get_findings`, `get_analysis`, `compare_variants` |
 | `get_report` | Generate a signed report link or PDF export for a stored analysis. | `analysis_id` (required), `format` | `readOnly: true`, `openWorld: false` | `get_analysis`, `get_findings` |
-| `get_inspiration` | Fetch screenshots of selected strong designs in category matching a finding, page kind, or layout goal. | `analysis_id`, `finding`, `kind`, `query`, `task_intent`, `platform`, `category`, `elements`, `style`, `product`, `goal`, `viewport`, `screen`, `target_class`, `n`, `priorities`, `detail`, `renders` | `readOnly: true`, `idempotent: false`, `openWorld: false` | `analyze_image`, `analyze_url`, `compare_variants` |
+| `get_inspiration` | Fetch pictures of selected strong designs in category (app and web screens; with `domain` static and carousel ads, video thumbnails, posters, packaging, retail shelves, product tiles, and video clips) matching a finding (including `LOW_DESIGN_CREATIVITY` and `CREATIVITY_FOCUS_TRADEOFF`), page kind, layout goal, optional `min_creativity` (0-10) floor, and `ranking` (`relevance` default, `pareto` Attention x Creativity leaders, or `creativity`). Ready-made designs are marked as such. | `analysis_id`, `finding`, `kind`, `domain`, `aspect_ratio`, `format`, `language`, `duration_bucket`, `query`, `task_intent`, `platform`, `category`, `elements`, `style`, `product`, `goal`, `min_creativity`, `ranking`, `viewport`, `screen`, `target_class`, `n`, `priorities`, `detail`, `renders` | `readOnly: true`, `idempotent: false`, `openWorld: false` | `analyze_image`, `analyze_url`, `compare_variants` |
 
 ## Batch, file import & account (loaded on search)
 
 | Tool | Purpose | Key inputs | Annotations | Typical next calls |
 | --- | --- | --- | --- | --- |
 | `submit_batch` | Queue up to 100 images or pages for asynchronous analysis as one batch job. | `items` (required), `content_type` | `readOnly: false`, `idempotent: false`, `openWorld: true` | `get_job` |
-| `get_job` | Check progress and retrieve results for a queued `submit_batch`, `simulate_visit`, or `analyze_session` job (`job_...`). | `job_id` (required) | `readOnly: true`, `openWorld: false` | `get_job` (while running), `get_analysis`, `compare_variants`, `simulate_visit` |
+| `get_job` | Check progress and retrieve results for a queued `submit_batch`, `simulate_visit`, `analyze_session`, or `analyze_video` job (`job_...`). | `job_id` (required) | `readOnly: true`, `openWorld: false` | `get_job` (while running), `get_analysis`, `compare_variants`, `simulate_visit` |
 | `import_file` | Import a file attachment from a ChatGPT connector upload into Heatshot's private store. | `file` (required) | `readOnly: true`, `idempotent: false`, `openWorld: true` | `analyze_image` |
 | `send_feedback` | Record how well an analysis served the task (`good`, `partial`, or `bad`) with optional issue tags and notes. | `analysis_id`, `rating` (both required), `issues`, `note`, `objective`, `requested_capability` | `readOnly: false`, `idempotent: true`, `openWorld: false` | `get_analysis`, `get_findings` |
 | `get_credits` | Check the signed-in account's remaining credit balance and plan state. | None | `readOnly: true`, `openWorld: false` | `get_analysis` |

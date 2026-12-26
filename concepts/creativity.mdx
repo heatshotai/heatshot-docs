@@ -1,0 +1,105 @@
+---
+title: "Design Evaluation & Creativity Score"
+sidebarTitle: "Design creativity (0-10)"
+description: "Heatshot 0-10 design creativity score for design evaluation and creative scoring: attention, clarity, 4 sub-dimensions, target bands, and srd."
+icon: "sparkles"
+---
+
+Heatshot (heatshot.ai) pairs design evaluation with creative scoring so product teams and AI coding agents stop shipping bland white-background wireframes when chasing focus. One fast CPU call returns a 0-10 design creativity score, 4 sub-dimensions, archetype target bands, and calibrated srd alongside attention heatmaps, clarity, and simulated visits at zero extra credits.
+
+## Why measure creativity beside attention
+
+When AI coding agents optimize only for Focus and Clarity, they strip visuals, layout personality, and art direction until every screen is a lone button on white. Measuring design creativity on the same call lets teams and agents keep real craft while visitors still spot the main action fast.
+
+## The 0-10 design creativity scale
+
+| Score | Band | What it looks like |
+| --- | --- | --- |
+| `0.0-1.9` | `ultra_bland` | Default system font, a lone button on flat white, and zero art direction: the classic focus-farmed wireframe. |
+| `2.0-4.4` | `generic_template` | Standard grid, common SaaS card stack, or stock banner that reads clean and legible yet feels forgettable. |
+| `4.5-6.4` | `branded_craft` | Intentional brand typography, a cohesive color system, and clean product staging on a mostly standard layout. |
+| `6.5-8.4` | `distinctive_editorial` | Non-standard or asymmetric composition, custom visual craft or illustration, and expressive type that stays easy to scan. |
+| `8.5-10.0` | `flagship_experiential` | Custom 3D or WebGL scenes, illustrated characters, kinetic spatial storytelling, or standout campaign key art. |
+
+## Four sub-dimensions
+
+- `layout_originality`: Measures spatial rhythm, asymmetry, and visual layering instead of plain centered single-column stacks.
+- `visual_craft_richness`: Measures custom illustrations, 3D renders, directed photography, and surface texture instead of empty flat backgrounds or stock templates.
+- `typographic_expression`: Measures display scale contrast and brand type character instead of flat default system typography.
+- `interactive_depth`: Visual depth on images (`mode: "visual"`), plus pixel-verified live WebGL, custom art, fonts, and motion on URLs (`mode: "visual+live"`, up to `+1.2` only when `visual_score >= 5.5`).
+
+```json Example creativity block returned on analyze_url and simulate_visit
+{
+  "creativity": {
+    "score": 8.2,
+    "visual_score": 7.4,
+    "band": "distinctive_editorial",
+    "srd": 0.5,
+    "archetype": "web_landing_hero",
+    "archetype_target_band": [7.0, 9.5],
+    "percentile_in_category": 84,
+    "compared_with": "selected designs in category",
+    "mode": "visual+live",
+    "live_bonus": 0.8,
+    "sub_dimensions": {
+      "layout_originality": 8.4,
+      "visual_craft_richness": 8.1,
+      "typographic_expression": 7.9,
+      "interactive_depth": 8.5
+    },
+    "cues": [
+      "asymmetric editorial layout with layered product staging",
+      "expressive display typography scale",
+      "pixel-verified interactive WebGL scene"
+    ]
+  }
+}
+```
+
+## Archetype target bands
+
+Higher is not always right for every screen. Heatshot pairs each score with an `archetype_target_band` so checkout forms stay fast and calm while flagship heroes and ads push visual craft.
+
+| Archetype | Target band | Warning floor | Guidance |
+| --- | --- | --- | --- |
+| Utility, auth, checkout, docs | `3.5-5.5` | `< 2.0` | Keep flows fast, calm, and legible; skip heavy decoration that slows task completion. |
+| B2B SaaS product, pricing, dashboard | `5.0-7.5` | `< 4.0` | Pair clear hierarchy and scannable data with intentional brand craft and product staging. |
+| Flagship landing, brand hero, launch | `7.0-9.5` | `< 5.5` | Lead with custom art direction, bold composition, and memorable visual craft above the fold. |
+| Static and carousel ads | `6.0-9.0` | `< 4.5` | Stop the scroll with distinctive visual craft while keeping the core message immediately legible. |
+| Posters, thumbnails, packaging | `6.5-9.5` | `< 5.0` | Push expressive typography, staging, and key art so the visual stands out fast. |
+| Retail shelf and marketplace tiles | `4.5-7.5` | `< 3.0` | Balance clean product recognition and legible details with enough brand craft to stand out. |
+
+## Finding Attention x Creativity leaders in `get_inspiration`
+
+When pulling reference designs through `POST /v1/inspiration` or MCP `get_inspiration`, pass two optional, additive
+controls to avoid falling back on bland wireframes:
+
+- **`min_creativity` (`0.0-10.0`):** Sets a Design Creativity bar (typically the lower bound of your
+  `archetype_target_band`, such as `7.0` for `web_landing_hero` or `6.0` for `ad`). Exact matches always rank first;
+  when fewer than `n` designs in the pool clear the floor, remaining slots fill with the highest-creativity near
+  matches tagged `below_min_creativity: true`, with `pool.meets_min_creativity`, `pool.creativity_floor_relaxed`, and
+  `pool.max_creativity_in_pool` reported transparently.
+- **`ranking` (`relevance` | `pareto` | `creativity`):**
+  - `relevance` *(default)* keeps existing relevance-first and goal ranking unchanged.
+  - `pareto` *(alias `balanced`)* ranks Attention x Creativity Pareto leaders with blandness and clutter guards so
+    neither plain white-button wireframes nor unreadable layouts lead.
+  - `creativity` ranks highest-creativity leaders descending with layout diversity and one-per-product deduplication.
+- **Finding hooks:** Passing `finding: "LOW_DESIGN_CREATIVITY"` or `finding: "CREATIVITY_FOCUS_TRADEOFF"` (or calling
+  the `examples` request returned by `get_findings`) automatically applies `ranking: "pareto"` and
+  `min_creativity` set to your archetype target floor. Each scored example includes `creativity_score`,
+  `creativity_band`, and `creativity_percentile` compared with `selected designs in category`.
+
+## Reading srd and anti-gaming checks
+
+- **Smallest real difference (`srd`, `±0.5` on `0-10`):** Treat shifts smaller than `srd` as noise; `compare_variants` names a winner only past `srd`.
+- **Clutter is not creativity:** Chaotic, clashing, or broken layouts score low (`1.5-3.5`) because high scores require intentional craft and visual cohesion.
+- **No empty canvas tricks:** Hidden or blank `<canvas>` elements add `+0.0`, and percentiles compare against `selected designs in category` without claiming clicks or sales.
+
+## Related guides
+
+- [Compare variants on attention and creativity](/mcp/compare-and-iterate)
+- [Simulated desktop and mobile visits](/concepts/simulation)
+- [Design loop skill](/skills/design-loop)
+- [MCP tool reference](/mcp/tool-reference)
+- [Heatshot MCP setup](https://heatshot.ai/mcp)
+- [Measured design patterns](https://heatshot.ai/patterns)

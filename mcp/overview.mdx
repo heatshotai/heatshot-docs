@@ -1,18 +1,18 @@
 ---
 title: "MCP tools overview"
 sidebarTitle: "Overview"
-description: "AI UX testing, heatmaps & design benchmarking via MCP — how Heatshot's 18 MCP tools fit together, which 5 load upfront, and how answers chain."
+description: "AI UX testing, heatmaps & design benchmarking via MCP — how Heatshot's 20 MCP tools fit together, which 5 load upfront, and how answers chain."
 icon: "wrench"
 ---
 
-The Heatshot MCP server gives AI coding agents 18 tools for AI UX testing, attention heatmaps, competitor benchmarks
-across 614,000+ scored designs, simulated desktop and mobile visits, and A/B variant comparisons. Connect your client
+The Heatshot MCP server gives AI coding agents 20 tools for AI UX testing, attention heatmaps, competitor benchmarks
+against selected best designs in category, simulated desktop and mobile visits, and A/B variant comparisons. Connect your client
 first in [Quickstart (MCP)](/quickstart/mcp).
 
-## Five tools load upfront; thirteen load on search
+## Five tools load upfront; fourteen load on search
 
 To keep your agent's context lean at startup, five entry and comparison tools declare `anthropic/alwaysLoad: true` and
-the other thirteen are found by tool search when needed.
+the other fourteen are found by tool search when needed.
 
 | You have | Tool to call | Loaded |
 | --- | --- | --- |
@@ -22,6 +22,7 @@ the other thirteen are found by tool search when needed.
 | A public image or PDF address | `analyze_image` | Upfront |
 | Two or more versions to judge on a goal (`focus`, `target`, `text_load`, `hierarchy`, or `visit`) | [`compare_variants`](/mcp/compare-and-iterate) | Upfront |
 | A real visitor recording (video, rrweb JSON, or PostHog session) | [`analyze_session`](/mcp/analyze-session) | Search |
+| A video (an ad, a short, a product or app clip) to see attention while it plays, its sound and its first seconds | [`analyze_video`](/mcp/analyze-video) | Search |
 | 2 to 11 creative variants to rank by likely preference | `rank_preference` | Search |
 | A finished `analysis_id` or `simulation_id` to inspect in full | `get_analysis`, `get_findings`, `list_elements`, `rescore_areas`, `get_report` | Search |
 | A design issue you want public examples for | `get_inspiration` | Search |
@@ -62,7 +63,7 @@ where a repeat matters):
   `rescore_areas`, `get_report`, `get_job`, `get_inspiration`, `get_credits`). Repeat calls on the same input within
   the repeat window reuse the stored result without charging twice.
 - **Not read-only (`readOnlyHint: false`)**: tools that queue a job or write a record (`simulate_visit`,
-  `analyze_session`, `submit_batch`, `send_feedback`). On ChatGPT clients, metered measurement tools are also advertised
+  `analyze_session`, `analyze_video`, `submit_batch`, `send_feedback`). On ChatGPT clients, metered measurement tools are also advertised
   with `readOnlyHint: false` so confirmation prompts match connector rules.
 - **Destructive (`destructiveHint: false`)**: no Heatshot MCP tool deletes or mutates customer state.
 
@@ -82,7 +83,10 @@ where a repeat matters):
   <Card title="analyze_session" icon="video" href="/mcp/analyze-session">
     Read a real visitor recording or PostHog session and compare it directly with a simulated visit.
   </Card>
+  <Card title="analyze_video" icon="film" href="/mcp/analyze-video">
+    Attention over time on a video, its sound and transcript, and its first seconds against the best of its category.
+  </Card>
   <Card title="Tool reference" icon="list" href="/mcp/tool-reference">
-    All 18 MCP tools, their arguments, annotations, and follow-up calls in one place.
+    All 20 MCP tools, their arguments, annotations, and follow-up calls in one place.
   </Card>
 </CardGroup>

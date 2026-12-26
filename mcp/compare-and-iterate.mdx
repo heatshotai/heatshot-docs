@@ -1,7 +1,7 @@
 ---
-title: "Compare versions & attention over time"
+title: "Compare versions: attention & creativity"
 sidebarTitle: "Compare & iterate"
-description: "Judge two page versions on a whole visit with compare_variants and add opt-in attention over time to single-screen checks."
+description: "Compare page variants on whole visits, attention over time, and 0-10 design creativity with srd-gated balanced checks in compare_variants."
 icon: "code-compare"
 ---
 
@@ -113,3 +113,17 @@ Pass `over_time: true` for the defaults (`horizons_s: [1, 3, 5, 10]`, no extra s
   pass `found_when` to `compare_variants` without naming a key element (`target_text` or `target`) on the control or
   variant.
 </Tip>
+
+## Compare attention and creativity together
+
+Use `compare_variants` with `balanced` or `creativity` goals so product teams and AI coding agents improve visual clarity without shipping bland wireframes.
+
+- `goal: "balanced"`: Picks a `pareto_better` winner only when attention speed or clarity holds or improves while creativity stays inside the target band, flagging `blandness_regression` and `clutter_regression`.
+- `goal: "creativity"`: Picks a creativity winner only when the gain clears `srd`, and warns if visitor focus, clarity, or primary button visibility dropped.
+
+### Creativity findings in `get_findings`
+
+- `LOW_DESIGN_CREATIVITY`: Fires when a screen drops below its target band, escalating to `high` if a rich page or ad collapses to `<= 2.5` while focus stays `>= 65`.
+- `CREATIVITY_FOCUS_TRADEOFF`: Advisory when creativity is `>= 7.5` but primary CTA visibility or focus slipped, guiding tighter hierarchy without stripping visual craft.
+
+See [Design creativity (0-10)](/concepts/creativity) for the full 0-10 rubric, four sub-dimensions, and archetype target bands.

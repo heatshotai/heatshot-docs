@@ -80,7 +80,9 @@
           {
             "group": "Concepts",
             "pages": [
-              "concepts/simulation"
+              "concepts/simulation",
+              "concepts/creativity",
+              "redesigns"
             ]
           },
           {
@@ -90,6 +92,7 @@
               "mcp/simulate-visit",
               "mcp/compare-and-iterate",
               "mcp/analyze-session",
+              "mcp/analyze-video",
               "mcp/tool-reference"
             ]
           },
@@ -97,6 +100,7 @@
             "group": "Skills",
             "pages": [
               "skills/index",
+              "skills/ad-audit",
               "skills/design-loop"
             ]
           }
@@ -124,7 +128,12 @@
               "api-reference/visits/replay",
               "api-reference/simulate/compare",
               "api-reference/simulations/get",
-              "api-reference/jobs/get"
+              "api-reference/jobs/get",
+              "POST /v1/sessions",
+              "POST /v1/sessions/{session_id}/states",
+              "POST /v1/sessions/{session_id}/run",
+              "GET /v1/sessions/{session_id}",
+              "DELETE /v1/sessions/{session_id}"
             ]
           },
           {
@@ -167,7 +176,10 @@
             "pages": [
               "POST /v1/report-link/{analysis_id}",
               "GET /v1/report/{analysis_id}",
-              "POST /v1/share/visit-report"
+              "POST /v1/share/visit-report",
+              "POST /v1/share/redesign-report",
+              "POST /v1/share/cohort-index",
+              "POST /v1/share/video-report"
             ]
           },
           {
@@ -195,13 +207,35 @@
               "GET /.well-known/oauth-protected-resource",
               "GET /.well-known/oauth-protected-resource/mcp",
               "GET /.well-known/oauth-protected-resource/mcp/v1",
-              "GET /.well-known/oauth-protected-resource/mcp/v2"
+              "GET /.well-known/oauth-protected-resource/mcp/v2",
+              "GET /.well-known/oauth-protected-resource/mcp/directory"
             ]
           },
           {
             "group": "MCP",
             "pages": [
               "POST /mcp"
+            ]
+          },
+          {
+            "group": "Video",
+            "pages": [
+              "POST /v1/analyze-video",
+              "GET /v1/video/{job_id}/{name}"
+            ]
+          },
+          {
+            "group": "Redesigns",
+            "pages": [
+              "POST /v1/redesigns",
+              "GET /v1/redesigns",
+              "GET /v1/redesigns/{redesign_id}",
+              "GET /v1/redesigns/{redesign_id}/events",
+              "POST /v1/redesigns/{redesign_id}/turns",
+              "POST /v1/redesigns/{redesign_id}/finalize",
+              "POST /v1/redesigns/{redesign_id}/cancel",
+              "GET /v1/redesigns/{redesign_id}/download",
+              "POST /v1/redesigns/{redesign_id}/share"
             ]
           }
         ]

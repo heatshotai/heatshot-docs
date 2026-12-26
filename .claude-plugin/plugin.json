@@ -7,6 +7,7 @@
   },
   "homepage": "https://heatshot.ai",
   "skills": [
+    "./.agents/skills/ad-audit",
     "./.agents/skills/design-loop"
   ],
   "mcpServers": {

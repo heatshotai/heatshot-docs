@@ -1,0 +1,144 @@
+---
+title: "Autonomous Redesigns API & MCP"
+sidebarTitle: "Autonomous Redesigns"
+description: "Launch multi-domain Autonomous Redesigns via POST /v1/redesigns with attachments, 24-hour follow-ups, deliverables, and transparent credit holds."
+icon: "wand-magic-sparkles"
+---
+
+Heatshot (heatshot.ai) lets engineering and design teams run autonomous multi-domain redesigns through `POST /v1/redesigns` or the Heatshot MCP server. Pass an optional URL, brief, typed attachments, and target sizes on Gemini 4 Neon, Claude Opus 5.6, or Codex GPT-6.3 Astra, steer for 24 hours, and retrieve a measured Before/After + Variants report, `.zip`, and `HANDOVER.md`.
+
+<Note>
+  Draft reference: the `/v1/redesigns/*` endpoint and field tables below describe the finalized contract and will sync automatically into the OpenAPI specification in the [API reference](/api-reference/introduction) once the REST routes go live.
+</Note>
+
+## Launch inputs & typed attachments
+
+Start a job without requiring a live URL by sending a prompt, `target_sizes`, and typed `source`, `inspiration`, or `brand_asset` files or URLs.
+
+Every job declares a `domain` so the agent applies the right layout, capture, and verification workflow across 10 supported domains:
+
+| Domain | Typical inputs | Output artifacts |
+| --- | --- | --- |
+| `web`, `app` | Public `url` or uploaded screenshot, optional `platform_hint` (`shopify`, `react`, `html`) | Responsive HTML/CSS/Tailwind, full Shopify OS 2.0 Liquid theme export, desktop (`1440x900`) and mobile (`390x844`) captures, `tokens.json` |
+| `ad`, `carousel` | Uploaded creative image or PDF, optional brand `url`, `target_sizes` (`1:1`, `4:5`, `9:16`) | High-res PNG/JPEG/WebP exports, editable HTML/SVG source, `tokens.json`, Phase-1 variant contact sheet |
+| `packaging`, `shelf`, `product_tile` | Packshot, shelf photo, or marketplace tile upload, optional brand `url` | High-res pack and tile variants, shelf comparison sheet, editable SVG/HTML callout layer, `tokens.json` |
+| `poster`, `thumbnail`, `graphic` | Uploaded layout or brief plus `brand_asset` files and `target_sizes` | High-res poster or thumbnail exports, editable HTML/SVG source, `tokens.json`, variant sheet |
+
+Attachments accept either an `upload_id` (from `POST /v1/uploads/link` or MCP `open_upload`) or a public HTTPS URL, each tagged with a `role`:
+
+- `source`: the current page, screen, ad, packshot, or graphic to redesign.
+- `inspiration`: visual references showing aesthetics, hierarchy, or pacing you want to lean toward.
+- `brand_asset`: logos, product photography, typography specs, or palette sheets the agent must preserve.
+
+```bash
+curl -sS -X POST https://api.heatshot.ai/v1/redesigns \
+  -H "Authorization: Bearer $HEATSHOT_API_KEY" \
+  -H "content-type: application/json" \
+  -d '{
+    "domain": "auto",
+    "url": "https://example.com",
+    "platform_hint": "shopify",
+    "direction_prompt": "Make the hero value proposition and primary CTA immediately clear on mobile and desktop.",
+    "focus_areas": ["mobile_above_the_fold", "cta_hierarchy"],
+    "attachments": [
+      {"role": "brand_asset", "kind": "upload", "upload_id": "upl_brand_logo", "note": "Primary SVG/PNG logo"},
+      {"role": "inspiration", "kind": "url", "url": "https://example.org", "note": "Clean editorial spacing"}
+    ],
+    "target_sizes": [
+      {"preset": "web_desktop_mobile"},
+      {"width": 1080, "height": 1350, "label": "Instagram 4:5"}
+    ],
+    "model_tier": "gemini-4-neon",
+    "loop_mode": "twophase-1.2.1",
+    "addons": {
+      "firecrawl": true,
+      "nano_banana": {"enabled": true, "tier": "standard_2k"}
+    },
+    "max_credits_cap": 1950
+  }'
+```
+
+Authenticate with `Authorization: Bearer $HEATSHOT_API_KEY` or an OAuth access token from your [Heatshot account](https://heatshot.ai/account) (see [Authentication](/authentication)).
+
+## Models, loop modes & modular add-ons
+
+Pick Gemini 4 Neon, Claude Opus 5.6, or Codex GPT-6.3 Astra, choose Two-Phase Multi-Start or Single-Line mode, and toggle Firecrawl or Nano Banana.
+
+- **Model tiers (`model_tier`):** `gemini-4-neon` (default), `claude-opus-5-6`, or `codex-gpt-6.3-astra`.
+- **Loop modes (`loop_mode`):**
+  - `twophase-1.2.1` (default): Two-Phase Multi-Start explores distinct creative directions first, verifies each with Heatshot attention and visual-craft checks, and refines the winning direction.
+  - `single-1.3.0`: Single-Line runs faster iterative refinements on one direction when your starting layout is already close.
+- **Modular paid add-ons (`addons`):**
+  - `firecrawl`: crawls public brand pages for copy, navigation, and brand context (enabled by default when a public `url` is supplied; toggleable per job).
+  - `nano_banana`: generates or edits high-resolution studio visuals (`{"enabled": true, "tier": "standard_2k"}` default or `{"enabled": true, "tier": "pro_2k"}` for print and hero assets; toggleable per job).
+
+## REST endpoints & MCP tools
+
+| Surface | Operation | Purpose |
+| --- | --- | --- |
+| REST | `POST /v1/redesigns` | Start a new redesign job (returns `202` with `redesign_id`, hold, poll URL, and SSE events URL) |
+| REST | `POST /v1/redesigns/{id}/turns` | Submit a metered follow-up steering turn inside the 24-hour active window |
+| REST | `POST /v1/redesigns/{id}/finalize` | Close the 24-hour window early, purge the sandbox snapshot, and lock final deliverables |
+| REST | `GET /v1/redesigns/{id}/download?turn={N}` | Fetch owner-scoped signed links for `redesign-package.zip`, `HANDOVER.md`, `handover.json`, and `report.md` (defaults to latest turn) |
+| REST | `POST /v1/redesigns/{id}/share` | Mint an unlisted `/r/<slug>` report link for `public_url` runs (`400 private_source_not_shareable` on private uploads) |
+| MCP (`/mcp`) | `start_redesign`, `steer_redesign`, `get_redesign` | Launch, steer follow-up turns, and inspect completed redesign deliverables from coding agents (omitted from `/mcp/directory` and `/mcp/core`) |
+
+## Multi-turn follow-ups & 24-hour snapshot lock
+
+Send metered follow-up steering turns for 24 hours after a turn completes; after 24 hours the sandbox snapshot purges and the job locks read-only.
+
+Submit follow-up instructions via `POST /v1/redesigns/{id}/turns` (or MCP `steer_redesign`) while the workspace snapshot stays warm. Each follow-up turn places its own hold and bills exact metered usage without consuming another monthly redesign slot. Error codes on `/turns`:
+
+- `409 resume_window_expired`: the 24-hour window closed or `POST /v1/redesigns/{id}/finalize` already locked the job.
+- `409 turn_in_progress`: wait for the current turn to complete before starting the next turn.
+- `409 max_turns_reached`: the per-job follow-up turn cap has been reached; start a new redesign job.
+
+Once 24 hours elapse (or you call `POST /v1/redesigns/{id}/finalize`), the sandbox snapshot deletes automatically and all deliverables across every completed turn stay readable via `GET /v1/redesigns/{id}/download?turn={N}`.
+
+## Three deliverables & sharing boundary
+
+Export the report, `.zip` (with full Shopify OS 2.0 Liquid `sections/*.liquid`, `snippets/*.liquid`, `assets/*.css`, and `shopify theme push` steps), and `HANDOVER.md`; public `/r/<slug>` links work only on public URLs (private uploads return `400 private_source_not_shareable`).
+
+Every completed redesign returns owner-scoped signed download links via `GET /v1/redesigns/{id}/download?turn={N}`:
+
+1. **Before/After + Explored Variants Report (`report.md` and interactive view):** plain-English summary, clean and attention heatmap comparisons, measured deltas beyond smallest real difference (`srd`), and every Phase-1 explored direction with why the winning direction stood ahead.
+2. **Ready-Made Package (`redesign-package.zip`):** responsive HTML/CSS/Tailwind for web, or high-resolution PNG/JPEG/WebP exports, editable HTML/SVG templates, variant contact sheets, and `tokens.json` for static creative domains.
+   - **Full-On Shopify OS 2.0 Liquid theme export (`platform_hint: "shopify"`):** includes `shopify/sections/*.liquid` with complete `{% schema %}` blocks, `shopify/snippets/*.liquid`, `shopify/assets/*.css`, and a ready-to-run `shopify theme push` deploy workflow alongside `HANDOVER.md`.
+3. **Drop-In Agent Handover (`HANDOVER.md` + `handover.json`):** structured implementation notes, layout and token diffs, measured Heatshot deltas, and asset mappings ready to paste into Claude Code, Cursor, or Codex.
+
+Calling `POST /v1/redesigns/{id}/share` mints an unlisted `/r/<slug>` link only when the job's input was a public URL. Jobs created from private uploads remain strictly owner-only and return `400 private_source_not_shareable` on share requests.
+
+## Paid-plan gating & credit metering
+
+Free accounts return `403 paid_plan_required`; Pro and Prepaid Credit Packs include up to 5 new redesigns per billing month (24-hour follow-up turns do not use another slot), Scale and Enterprise are unlimited, and every job places an upfront ceiling hold on one shared counter with automatic unused-credit refund.
+
+- **Single shared credit counter:** Autonomous Redesigns draw from the same balance as single-screen attention checks, [Simulated visits](/concepts/simulation), and [MCP tools](/mcp/overview).
+- **Plan eligibility and monthly caps:**
+  - **Free:** returns `403 paid_plan_required`.
+  - **Pro & Prepaid Credit Packs:** up to 5 new redesigns per billing month (a 6th new job returns `429 monthly_redesign_limit_reached`). Follow-up turns sent via `POST /v1/redesigns/{id}/turns` inside an existing job's 24-hour window do not consume another monthly slot.
+  - **Scale and Enterprise:** unlimited new redesigns per month.
+- **Upfront ceiling hold and exact refund:** Starting a job or follow-up turn reserves a maximum credit cap based on your selected domain, model tier, loop mode, and add-ons. When the turn finishes or stops, Heatshot settles exact metered usage and refunds every unused reserved credit automatically.
+- **Itemized add-on rates:** Firecrawl meters at 4 credits per page; Nano Banana meters at 60 credits per Standard 2K image or 160 credits per Studio Pro 2K image.
+
+| Model tier | Web & Shopify Turn 1 (typical / hold) | Static Turn 1 (typical / hold) | 24h Follow-up turn (typical / hold) |
+| --- | --- | --- | --- |
+| `gemini-4-neon` | ~1,300 / 1,950 cr | ~650 / 1,000 cr | ~400 / 650 cr |
+| `claude-opus-5-6` | ~2,100 / 3,000 cr | ~1,000 / 1,500 cr | ~600 / 950 cr |
+| `codex-gpt-6.3-astra` | ~4,550 / 6,500 cr | ~1,800 / 2,700 cr | ~1,150 / 1,750 cr |
+
+- **Hard budget cap:** Every sandbox runs behind a per-job metering proxy that enforces the reserved ceiling synchronously.
+
+## Security & isolation
+
+Every redesign job runs in an ephemeral isolated cloud sandbox dedicated to a single run, with zero shared customer state and zero persistent credentials inside the sandbox. All visual verification uses Heatshot's attention and visual-craft benchmarks against selected best designs and ads in category across 10 visual domains. Once the 24-hour follow-up window expires or you call `POST /v1/redesigns/{id}/finalize`, the sandbox snapshot is purged permanently.
+
+## Related links
+
+<CardGroup cols={2}>
+  <Card title="Plans & Redesign Credits" icon="credit-card" href="https://heatshot.ai/plans">
+    Compare Free, Pro, and Scale allowances and credit metering on heatshot.ai/plans.
+  </Card>
+  <Card title="Heatshot MCP Setup" icon="plug" href="https://heatshot.ai/mcp">
+    Connect Heatshot MCP in Claude Code, Codex, Cursor, Claude, or ChatGPT.
+  </Card>
+</CardGroup>

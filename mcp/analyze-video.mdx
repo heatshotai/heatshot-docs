@@ -1,0 +1,75 @@
+---
+title: "Analyze a video"
+sidebarTitle: "analyze_video"
+description: "Attention over time on a video ad, short or product clip, its sound and transcript, and how its first seconds compare with selected best videos in its category."
+icon: "film"
+---
+
+`analyze_video` reads a video (up to 10 minutes) through `POST /v1/analyze-video` (API reference, Video) as a
+job: where people look second by second and how focused they are, the first 3 and 6 seconds' hotspots, the cuts, your
+areas' share of attention and when they are first seen; the sound (time to the first word, silence before speech,
+speech rate, pauses, loudness) with a timestamped transcript; and how the opening compares with selected best videos in
+its category. Poll the job with `get_job`, which returns the finished answer as short text with links to the attention
+video and the first-seconds pictures.
+
+## Inputs: a public address or an upload
+
+Give **exactly one** of `video_url` or `upload_id`:
+
+<Tabs>
+  <Tab title="Public address (video_url)">
+    ```json Analyzing a public video file
+    {
+      "video_url": "https://cdn.example.com/launch-ad.mp4",
+      "content_type": "ad",
+      "category": "Tech & Electronics",
+      "areas": [{ "id": "logo", "box": [0.05, 0.05, 0.30, 0.15] }]
+    }
+    ```
+  </Tab>
+  <Tab title="Local file (open_upload)">
+    For a video on your machine, open an upload link first with `open_upload` (`file_type: "mp4"` or `"webm"`), run
+    its command, then pass the returned `upload_id`:
+
+    ```json Analyzing an uploaded video
+    {
+      "upload_id": "upl_0123456789abcdef",
+      "content_type": "mobile",
+      "renders": "none"
+    }
+    ```
+  </Tab>
+</Tabs>
+
+| Parameter | What it controls | Default |
+| --- | --- | --- |
+| `video_url` | Public `http(s)` address of the video file (mp4, mov or webm; up to 10 minutes and 25 MB). Exclusive with `upload_id`. | One required |
+| `upload_id` | Upload ID from `open_upload` (`file_type` `mp4` or `webm`). Exclusive with `video_url`. | One required |
+| `content_type` | `ad`, `natural`, `thumbnail`, `web` or `mobile` (a screen recording of a site or an app). | `ad` |
+| `areas` | Up to 12 areas `{id, box: [x0, y0, x1, y1]}` in fractions of the frame, each followed every 0.1 s. | Omitted |
+| `renders` | `all` (the attention video and the first 3 s, 6 s and whole-video pictures) or `none`. | `all` |
+| `category` | The video's category for the first-seconds benchmark (for an ad, its industry). An unknown category is compared with all videos, and the answer says so. | All videos |
+
+<Warning>
+  `video_url` must be a public address of the video file itself. A path on your machine, or an address on localhost or
+  a private network, is refused before anything is sent, with `open_upload` as the call that works.
+</Warning>
+
+## What the answer holds
+
+| Part | What it says |
+| --- | --- |
+| Attention over time | Focus (0-100) every 0.1 s and each second, its mean, range and frame-to-frame consistency. |
+| First seconds | Hotspots and focus over the first 3 s, the first 6 s and the whole video; the cuts. |
+| Areas | Each area's share of attention, the share of people who have seen it by 1, 3 and 6 s, and when it is first seen. |
+| Sound | Whether there is a sound track, time to the first word, silence before speech, speech share and rate, pauses, loudness (LUFS) over time. |
+| Transcript | The spoken words with start and end times. |
+| First-seconds benchmark | Each opening measure's percentile against selected best videos in the category, where it sits against the middle half, the gaps, and what told that group apart. |
+| Files | The attention video (WebM) and the first 3 s, 6 s and whole-video heat-map pictures, readable with your key. |
+
+## Credits and limits
+
+A video job costs **10 credits per started video-minute** (a 14-second clip and a 60-second one cost 10 credits, a
+61-second one 20, a 10-minute video 100), charged only when its answer is made. The first minute is held when the job is queued, the rest once the
+video is read and before any of it runs, and everything held is released if the job fails. A video runs at about one
+minute per minute of video. The `credits` of the finished JSON answer (`GET /v1/jobs/{job_id}`) show what was charged.
