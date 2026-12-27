@@ -13843,7 +13843,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "type": "object"
+         "$ref": "#/components/schemas/RedesignList"
         }
        }
       }
@@ -16465,6 +16465,9 @@
     "type": "object",
     "description": "202 Accepted response when Turn 1 or a follow-up steering turn starts",
     "properties": {
+     "id": {
+      "type": "string"
+     },
      "redesign_id": {
       "type": "string"
      },
@@ -16513,10 +16516,13 @@
      "events_url"
     ]
    },
-   "RedesignSnapshot": {
+   "RedesignSummary": {
     "type": "object",
-    "description": "caller-owned autonomous redesign job snapshot returned by `GET /v1/redesigns/{redesign_id}`",
+    "description": "summary item for one caller-owned autonomous redesign returned by `GET /v1/redesigns`",
     "properties": {
+     "id": {
+      "type": "string"
+     },
      "redesign_id": {
       "type": "string"
      },
@@ -16525,6 +16531,152 @@
      },
      "domain": {
       "type": "string"
+     },
+     "platform_hint": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "subject_label": {
+      "type": "string"
+     },
+     "source_url": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "model_tier": {
+      "type": "string"
+     },
+     "loop_mode": {
+      "type": "string"
+     },
+     "current_turn_number": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "max_turns": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "has_private_attachments": {
+      "type": "boolean"
+     },
+     "can_steer": {
+      "type": "boolean"
+     },
+     "steer_blocked_reason": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "resume_expires_at": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "finalized_at": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "total_used_credits": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "share_slug": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "created_at": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "updated_at": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    },
+    "required": [
+     "id",
+     "redesign_id",
+     "status",
+     "domain",
+     "subject_label",
+     "model_tier",
+     "loop_mode",
+     "current_turn_number",
+     "has_private_attachments",
+     "can_steer"
+    ]
+   },
+   "RedesignList": {
+    "type": "object",
+    "description": "paginated autonomous redesign list and monthly launch quota returned by `GET /v1/redesigns`",
+    "properties": {
+     "items": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/RedesignSummary"
+      }
+     },
+     "next_cursor": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "quota": {
+      "type": "object"
+     }
+    },
+    "required": [
+     "items",
+     "next_cursor",
+     "quota"
+    ]
+   },
+   "RedesignSnapshot": {
+    "type": "object",
+    "description": "caller-owned autonomous redesign job snapshot returned by `GET /v1/redesigns/{redesign_id}`",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "redesign_id": {
+      "type": "string"
+     },
+     "status": {
+      "type": "string"
+     },
+     "domain": {
+      "type": "string"
+     },
+     "platform_hint": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "subject_label": {
+      "type": "string"
+     },
+     "source_url": {
+      "type": [
+       "string",
+       "null"
+      ]
      },
      "model_tier": {
       "type": "string"
@@ -16590,9 +16742,11 @@
      }
     },
     "required": [
+     "id",
      "redesign_id",
      "status",
      "domain",
+     "subject_label",
      "model_tier",
      "loop_mode",
      "current_turn_number",
